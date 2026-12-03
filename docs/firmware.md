@@ -93,7 +93,9 @@ setting for it. Board build:
 
 A one-byte patch hides it at boot and on every signal return: flash `0x179EF` `70` → `80` (`JNZ` → `SJMP`, same
 target). Other `OsdDispOsdMessage` calls (no signal 0, fail-safe 3, power saving 8, and key-triggered ones) are
-separate call sites. The patch is untested on hardware.
+separate call sites. Applied to this board on 2026-12-03 with
+`tools/rtd_isp_write.py patch 0x17000 new.bin orig.bin` (sector 0x17000, verify pass). The message no longer
+appears when the signal comes back.
 
 ## Power saving and PWM
 

@@ -47,7 +47,29 @@ MCU_CLOCK_CONTROL`).
 | read from ADDR | `64/65/66 = (ADDR − 1)` (the data port pre-increments), `6A = 03`, read `70` once (dummy), then read `70` continuously (per 64 KB) |
 | leave ISP / restart the MCU | `EE = 02` |
 
-`tools/rtd_isp_read.py` implements exactly this and never issues erase or program commands. 1 MB takes about
+`tools/rtd_isp_read.py` implements exactly this and never issues erase or program commands.
+
+## ISP (0x4A): writing one sector
+
+`tools/rtd_isp_write.py` (`status`, `unprotect-test`, `patch SECTOR NEW ORIG`). Common instructions use `FF60`
+bits 7–5 as the type (001 opcode only, 010 read, 011 write + data bytes with an automatic WREN from `FF62`,
+101 erase + address), bits 4–3 / 2–1 as byte counts and bit 0 as go:
+
+| step | writes |
+|---|---|
+| status registers | `60 = 42`, `61 = 05` (SR1) / `35` (SR2), `60 = 43`, read `67` |
+| write-protect pin up | indirect scaler port: `F4 = 9F`, `F5 = FE` (page), `F4 = 02`, `F5 = 01` (GPIO `FE02`, pin 29) |
+| clear block protection | `60 = 70`, `61 = 01`, `64 = 00`, `65 = SR2`, `60 = 71` (WRSR) |
+| 4 KB sector erase | WREN (`60 = 20`, `61 = 06`, `60 = 21`), `64–66 = address`, `60 = B8`, `61 = 20`, `60 = B9` |
+| 256-byte page program | `62 = 06`, `6D = 02`, `71 = FF`, `64/65 = page`, wait `6F` bit 4, write 256 bytes to `70`, set `6F` bit 5, wait until it clears |
+| afterwards | WRSR back to the original SR1/SR2, `FE02` back, `EE = 02` |
+
+On this board the flash is fully protected in normal operation: SR1 = `FC` (SRP0 set, BP = 111), SR2 = `18`,
+WP pin low. The firmware itself does the same unprotect / reprotect dance for its NVRAM writes
+(`ScalerFlashWREN` 4:2DE0, `ScalerFlashErasePage` 4:E29E, `ScalerFlashWRDis` 4:AE65 in the board build).
+The tool refuses unless the flash ID is `5E 60 14`, the protection clears, and the sector equals ORIG. It verifies
+after programming, rewrites ORIG on a mismatch, and always restores SR1/SR2 and the WP pin.
+Check every register value against your own chip before you use it on another board. 1 MB takes about
 140 s at 100 kHz, and the display is dark meanwhile. Two full reads of this board were byte-identical. The protocol
 was learned from [naorunaoru/rtdflash](https://github.com/naorunaoru/rtdflash) (MIT), which also implements sector
 erase and page program for an RTD2795.

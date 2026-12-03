@@ -4,8 +4,7 @@ Reverse-engineering notes and Linux tools for the common **PCB800869** HDMI/Type
 (Realtek **RTD2556VD**). These notes cover the board driving the 9.7" iPad 3/4 panel (LG **LP097QX1**,
 2048×1536) through a **YKLZJB-V2** backlight adapter, fed from a Raspberry Pi 3 over HDMI.
 
-Everything here was done over the HDMI cable (DDC bus) from the Pi, without opening the converter or
-writing its flash.
+Everything here was done over the HDMI cable (DDC bus) from the Pi, without opening the converter.
 
 ## Findings
 
@@ -25,6 +24,9 @@ writing its flash.
   → [docs/ddc-i2c.md](docs/ddc-i2c.md)
 - **Firmware map** of the board build and the vendor file: GPIO, PWM, power actions, DDC/CI VCP table,
   OSD settings bytes, aspect-ratio modes, no-support checks, EDID location. → [docs/firmware.md](docs/firmware.md)
+- **The "HDMI" input-name message is hidden** with a one-byte patch (flash `0x179EF`), written over DDC ISP
+  with the flash's block protection handled. → [docs/firmware.md](docs/firmware.md),
+  [docs/ddc-i2c.md](docs/ddc-i2c.md)
 - **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares.
   → [docs/edid.md](docs/edid.md)
 
@@ -39,8 +41,9 @@ gives `/dev/i2c-2`.
 | [`tools/rtd_isp_read.py`](tools/rtd_isp_read.py) | flash backup over DDC ISP (0x4A): `id`, `read ADDR LEN OUT` (~140 s per MB) | ISP control registers only; never erases or programs |
 | [`tools/ddc_status.py`](tools/ddc_status.py) | DDC/CI timing report (measured H/V frequency) + VCP D6 power state + bus probe | DDC/CI requests only |
 | [`tools/rtd_dbg.py`](tools/rtd_dbg.py) | Realtek debug I2C (0x35) XDATA read/write | yes, on `write`/`bl-*` (only answers while the OSD DDC/CI option is off) |
+| [`tools/rtd_isp_write.py`](tools/rtd_isp_write.py) | patch one 4 KB flash sector over DDC ISP with protection handling, verify and automatic restore (`status`, `unprotect-test`, `patch`) | **yes**: erases and programs one sector |
 | [`tools/edid_decode.py`](tools/edid_decode.py) | decode a 256-byte EDID including the CTA extension | – |
-| [`tools/edid_patch.py`](tools/edid_patch.py) | build a patched EDID / 4 KB sector / full image **as files** from your dump | – (no flash write tool here) |
+| [`tools/edid_patch.py`](tools/edid_patch.py) | build a patched EDID / 4 KB sector / full image **as files** from your dump | – |
 | [`tools/pi/`](tools/pi) | Raspberry Pi mode tests: `hztest.sh` (config.txt mode + reboot), `hz_pattern.sh` (test pattern), `hz_scan.sh` (automated scan via DDC/CI) | – |
 
 The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](analysis/README.md).
@@ -54,9 +57,10 @@ The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](
 
 ## Safety
 
-`rtd_isp_read.py` halts the scaler MCU while it reads (the display goes dark), then restarts it. Keep a
-SPI-clip programmer and a known-good dump before you write anything to the flash. This repository has
-no flash-write tool on purpose. On a Raspberry Pi with `start_file=start_cd.elf` in `config.txt`, never
+`rtd_isp_read.py` and `rtd_isp_write.py` halt the scaler MCU while they run (the display goes dark), then
+restart it. Before you write anything: make a full backup, compare it with a second read, and keep an
+SPI-clip programmer at hand. `rtd_isp_write.py` was used on exactly one board (ZB25VQ80 flash) for a one-byte
+patch. On a Raspberry Pi with `start_file=start_cd.elf` in `config.txt`, never
 raise `gpu_mem` above 16: the Pi will not boot (see [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)).
 
 ## Credits
