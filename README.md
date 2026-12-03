@@ -43,6 +43,7 @@ gives `/dev/i2c-2`.
 | [`tools/ddc_status.py`](tools/ddc_status.py) | DDC/CI timing report (measured H/V frequency) + VCP D6 power state + bus probe | DDC/CI requests only |
 | [`tools/rtd_dbg.py`](tools/rtd_dbg.py) | Realtek debug I2C (0x35) XDATA read/write | yes, on `write`/`bl-*` (only answers while the OSD DDC/CI option is off) |
 | [`tools/rtd_isp_write.py`](tools/rtd_isp_write.py) | patch one 4 KB flash sector over DDC ISP with protection handling, verify and automatic restore (`status`, `unprotect-test`, `patch`) | **yes**: erases and programs one sector |
+| [`tools/rtd_isp_regs.py`](tools/rtd_isp_regs.py), [`tools/rtd_isp_dpcd.py`](tools/rtd_isp_dpcd.py) | read the scaler's display-timing registers / the eDP panel's DPCD over DDC ISP | AUX/index registers only (reads) |
 | [`tools/edid_decode.py`](tools/edid_decode.py) | decode a 256-byte EDID including the CTA extension | – |
 | [`tools/edid_patch.py`](tools/edid_patch.py) | build a patched EDID / 4 KB sector / full image **as files** from your dump | – |
 | [`tools/pi/`](tools/pi) | Raspberry Pi mode tests: `hztest.sh` (config.txt mode + reboot), `hz_pattern.sh` (test pattern), `hz_scan.sh` (automated scan via DDC/CI) | – |

@@ -77,6 +77,21 @@ overclock the panel, so it was not tried.
 Tall vertical blank instead of a low clock (native 2048×1536, 180 MHz, stock or patched firmware): 50 Hz (1692 lines)
 OK, 48 Hz (1762 lines) no picture although the scaler reports active, 30 Hz (2820 lines) No Signal.
 
+## VRR: what limits it
+
+With a line buffer, VRR means a constant line rate and a stretched vertical blank. The SDK's FreeSync path for this
+mode only raises the frame-sync watchdog (`ScalerMDomainSetDisplayFormat`, board 3:9FA1: watchdog = DV total + 64,
+written to display-format port 0x0B). At 48 Hz / 1762 lines the scaler is correct: P0_28 = `0B` (frame sync),
+watchdog 1826, fixed DV total 1827 (`tools/rtd_isp_regs.py`). The picture is lost in the panel.
+
+The panel reports MSA-ignore support (DPCD `0x007 = C0`, `tools/rtd_isp_dpcd.py` reads DPCD over the scaler's AUX
+channel). The firmware has the code to set it but compiled it to 0 (board 1:988E–98D1). A 3-byte patch
+(1:9892 `64 40 70 03` → `23 00 60 03`) makes it set DPCD `0x107` bit 7 when the panel supports it, and `0x107` then
+reads `80`. 1762 lines still give no picture. So the panel accepts a frame of about 1700 lines at most (about 10 %
+over its nominal 1545), whatever the frame time: 1080p30 with 1600 lines at a 48 kHz line rate works. True VRR on
+this board would be roughly 55–60 Hz. A frame-buffered board can cover lower rates by repeating frames, which this
+board cannot.
+
 ## Panel-native 2048×1536 from a Raspberry Pi 3
 
 With native input the rows map 1:1, so the input H frequency itself must be about 82–101 kHz. With minimal
