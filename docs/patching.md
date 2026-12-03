@@ -71,7 +71,8 @@ again to continue, or with `--revert` to go back. Do not power the board off in 
 
 - The OSD changes are described in [osd-menu.md](osd-menu.md); the Messages setting is under Other.
 - The `backlight` feature dims the backlight through its enable line. With the YKLZJB-V2 adapter that needs one
-  solder bridge (R4) first; without it the backlight simply stays on. See [backlight-adapter.md](backlight-adapter.md).
+  solder bridge (R4) first; without it the backlight simply stays on. See [backlight-adapter.md](backlight-adapter.md)
+  and the picture [images/yklzjb-v2-r4-bridge.jpg](images/yklzjb-v2-r4-bridge.jpg).
 - The EDID now prefers 2048×1536 @ 60 Hz with minimal blanking (197.27 MHz). A Raspberry Pi 3 that writes whole
   frames to the framebuffer may be better at 30 Hz ([refresh-and-native-mode.md](refresh-and-native-mode.md)).
 - DDC/CI brightness changes are not saved in the board, so a host that sets the brightness should set it again

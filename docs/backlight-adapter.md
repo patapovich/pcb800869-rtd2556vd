@@ -28,6 +28,8 @@ EN strap at R5/R6, was wrong: R5/R6 are in the boost output.) The adapter has no
 
 ### The mod
 
+![YKLZJB-V2: bridge R4, keep R2](images/yklzjb-v2-r4-bridge.jpg)
+
 Bridge R4 with solder and keep R2 in place. EN then follows BL_EN: the backlight is off in power saving and on with
 a picture. On this unit R1 had a cold joint (open); it was re-soldered.
 
