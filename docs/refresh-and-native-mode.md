@@ -1,0 +1,91 @@
+# Refresh rates and the panel-native mode
+
+## What the scaler accepts
+
+The RTD2556VD has no frame buffer (see [hardware.md](hardware.md)). The scaler maps input lines onto panel lines
+through a line buffer, so the panel's line rate is
+
+    panel line rate = input H frequency × (1536 / input active lines)
+
+and its pixel clock is that line rate × the panel H total. The board firmware rejects the mode ("No Support" OSD,
+then standby) when this clock leaves **190–220 MHz**: bank 7 `0xF056` compares the D-clock (kHz, XDATA
+`DA01–DA04`) with the constants 220000 and 190000. The scaler can stretch the panel H/V totals somewhat. The
+measured window of **panel line rates that work is about 82–101 kHz**.
+
+Separately, `UserCommonInterfaceCheckResolutionNoSupport` (bank 2 `0xE69C`) rejects inputs with H frequency outside
+10.0–220.0 kHz, V frequency below 23.0 Hz, fewer than 240 lines, or 4096 pixels or more per line. This build has no
+upper V-frequency check.
+
+## Measured (Raspberry Pi 3 → PCB800869, state read over DDC/CI)
+
+Scaler state from the DDC/CI timing report and VCP D6 (`1` = displaying, `2` = standby / No Support), using
+`tools/pi/hz_scan.sh`. Panel line rate = measured H × 1536 / active lines.
+
+| input | measured H / V | panel line rate | result |
+|---|---|---|---|
+| 1600×1200 @ 50 (CVT) | 61.8 kHz / 49.9 Hz | 79.1 kHz | No Support |
+| 1600×1200 @ 51 (CVT) | 63.1 / 51.0 | 80.8 | No Support |
+| 1600×1200 @ 52 (CVT) | 64.4 / 52.0 | 82.4 | OK |
+| 1600×1200 @ 53 (CVT, seen on the panel), 56 (CVT) | 65.7 (nominal), 69.5 / 53, 56 | 84–89 | OK |
+| 1600×1200 @ 60 (DMT 51) | 75.0 / 60.0 | 96.0 | OK |
+| 1600×1200 @ 60–64 (CVT reduced blanking) | 74.0–79.1 / 59.9–64.0 | 94.7–101.2 | OK |
+| 1600×1200 @ 65 (CVT reduced blanking) | 80.5 / 65.1 | 103.0 | no picture (standby) |
+| 1280×1024 @ 75 (DMT 36) | 80.0 / 75 (nominal; seen on the panel) | 120 | No Support |
+| 1920×1080 @ 60 (CEA 16) | 67.5 / 60.0 | 96.0 | OK (16:9 stretched to 4:3) |
+| 1920×1080 @ 50 (CEA 31) | 56.3 / 50.0 | 80.1 | No Support |
+| 1920×1080 @ 30 / 24 (CEA 34 / 32) | 33.8 / 27.0 | 48 / 38 | No Support |
+| **2048×1536 @ 54.8, 180 MHz (native, below)** | **84.6 / 54.8** | **84.6** | **OK, stable** |
+| 2048×1536 @ 60.4, 205 MHz (the EDID's native timing) | 93.3 / 60.4, then drifting | 93.3 | locks, but unstable on a Pi 3 |
+
+So 50 Hz video is out with standard timings. A 50 Hz input with a much taller vertical blank would raise the line
+rate into the window; this is untested.
+
+## Panel-native 2048×1536 from a Raspberry Pi 3
+
+With native input the rows map 1:1, so the input H frequency itself must be about 82–101 kHz. With minimal
+horizontal blanking that means **at least ~175 MHz pixel clock whatever the refresh rate**. A lower refresh only
+adds blank lines. The Pi 3's default limit is 162 MHz, but it outputs 180 MHz cleanly once the limit is raised.
+
+`config.txt` (legacy firmware display stack, no `vc4-kms-v3d`):
+
+```
+gpu_mem=64
+# no start_file=start_cd.elf / fixup_file=fixup_cd.dat (see below)
+framebuffer_width=2048
+framebuffer_height=1536
+max_framebuffer_width=2048
+max_framebuffer_height=1536
+framebuffer_depth=32
+hdmi_force_hotplug=1
+hdmi_group=2
+hdmi_mode=87
+# 2048 + 16/32/32 = 2128 total, 1536 + 3/5/1 = 1545 total, 180 MHz -> 84.6 kHz, 54.8 Hz
+hdmi_timings=2048 0 16 32 32 1536 0 3 5 1 0 0 0 55 0 180000000 1
+hdmi_pixel_freq_limit=230000000
+```
+
+Checked with a test pattern of 1-px line gratings (`tools/pi/hz_pattern.sh`): the lines are crisp at 2048×1536
+with no moire, so the image is truly 1:1.
+
+### Gotchas
+
+- **Memory:** a 2048×1536×32 framebuffer is 12.6 MB. With `gpu_mem=16` and with `gpu_mem=32` (full
+  firmware) the kernel log shows `bcm2708_fb: Failed to set screen_base ... err -12` and there is no
+  `/dev/fb0`. `gpu_mem=64` works.
+- **Cut-down firmware:** `start_cd.elf` + `fixup_cd.dat` only work with `gpu_mem=16`. **With `gpu_mem=32` and the
+  cut-down pair the Pi does not boot at all**, and recovery means editing `config.txt` on the SD card in another
+  machine. Remove the `start_file` / `fixup_file` lines before raising `gpu_mem`. Boot time with the full
+  `start.elf` was not noticeably longer here.
+- **Framebuffer size cap:** without `max_framebuffer_width/height` the firmware gave a 1920×1280 framebuffer
+  (scaled by the Pi, so not 1:1).
+- **Kiosk apps** that power HDMI down when idle (`vcgencmd display_power 0`) make every mode look "dead" in a test.
+  Stop them and draw a pattern (`PI_STOP=... tools/pi/hz_pattern.sh`).
+- **Anything that paints a pre-rendered image into `/dev/fb0`** (boot splash, initramfs hooks) has to match the
+  new framebuffer size.
+
+## How the scan works
+
+`tools/pi/hztest.sh` appends a `# HZTEST` block to `config.txt` (the last setting wins), reboots cleanly, waits for
+ssh, then removes the block again on request. `hz_scan.sh` loops over modes and reads the scaler state with
+`tools/ddc_status.py` 5 s and 20 s after each boot, so the panel does not need to be watched. Back up
+`config.txt` before you start.

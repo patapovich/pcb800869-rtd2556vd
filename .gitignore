@@ -1,0 +1,18 @@
+# Firmware images, flash dumps and everything derived from them stay local:
+# vendor code is not ours to publish, and a full flash dump holds the board's HDCP keys.
+*.bin
+*.hex
+dumps/
+patch/
+analysis/banks/
+analysis/proj/
+analysis/out/
+analysis/c/
+analysis/other/
+analysis/ref/
+analysis/names_*.tsv
+analysis/map_*.tsv
+# Realtek datasheets (vendor documents, kept locally only)
+docs/datasheets/
+__pycache__/
+*.pyc

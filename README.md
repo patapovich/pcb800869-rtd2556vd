@@ -1,0 +1,68 @@
+# PCB800869 / RTD2556VD HDMI → eDP converter: notes and tools
+
+Reverse-engineering notes and Linux tools for the common **PCB800869** HDMI/Type-C → eDP converter board
+(Realtek **RTD2556VD**). These notes cover the board driving the 9.7" iPad 3/4 panel (LG **LP097QX1**,
+2048×1536) through a **YKLZJB-V2** backlight adapter, fed from a Raspberry Pi 3 over HDMI.
+
+Everything here was done over the HDMI cable (DDC bus) from the Pi, without opening the converter or
+writing its flash.
+
+## Findings
+
+- **The chip is RL6492 family, not RL6432.** The RTD2556VD has no embedded frame buffer: no DDR1, no FRC,
+  no overdrive. The panel always runs at the input refresh rate. Firmware for RTD2556T boards (RL6432, e.g.
+  Laser Bear) cannot run on this board. → [docs/hardware.md](docs/hardware.md)
+- **The scaler accepts a panel line rate of about 82–101 kHz** (firmware DCLK check 190–220 MHz). Anything
+  outside that gives "No Support". 1600×1200 works at 52–64 Hz. 50 Hz, 1080p50/30/24 and 65 Hz+ do not.
+  → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
+- **Panel-native 2048×1536 works from a Raspberry Pi 3** at 54.8 Hz / 180 MHz. 205 MHz (60 Hz) is
+  unstable on the Pi 3. → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
+- **The YKLZJB-V2 adapter ignores both the scaler's backlight enable and its PWM**, so the backlight stays
+  lit on "no signal". The fix is a hardware mod on the adapter, not a firmware patch.
+  → [docs/backlight-adapter.md](docs/backlight-adapter.md)
+- **The scaler answers on the HDMI DDC bus**: DDC/CI (including the MCCS timing report, useful as a remote
+  "what is the scaler doing" probe) and the ISP port, which reads the whole SPI flash.
+  → [docs/ddc-i2c.md](docs/ddc-i2c.md)
+- **Firmware map** of the board build and the vendor file: GPIO, PWM, power actions, DDC/CI VCP table,
+  OSD settings bytes, aspect-ratio modes, no-support checks, EDID location. → [docs/firmware.md](docs/firmware.md)
+- **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares.
+  → [docs/edid.md](docs/edid.md)
+
+## Tools
+
+All tools run on Linux with `/dev/i2c-N` for the HDMI DDC bus. On a Raspberry Pi 3 with the legacy
+firmware display stack: `dtparam=i2c2_iknowwhatimdoing` in `config.txt`, then `sudo modprobe i2c-dev`
+gives `/dev/i2c-2`.
+
+| tool | purpose | writes to the scaler |
+|---|---|---|
+| [`tools/rtd_isp_read.py`](tools/rtd_isp_read.py) | flash backup over DDC ISP (0x4A): `id`, `read ADDR LEN OUT` (~140 s per MB) | ISP control registers only; never erases or programs |
+| [`tools/ddc_status.py`](tools/ddc_status.py) | DDC/CI timing report (measured H/V frequency) + VCP D6 power state + bus probe | DDC/CI requests only |
+| [`tools/rtd_dbg.py`](tools/rtd_dbg.py) | Realtek debug I2C (0x35) XDATA read/write | yes, on `write`/`bl-*` (only answers while the OSD DDC/CI option is off) |
+| [`tools/edid_decode.py`](tools/edid_decode.py) | decode a 256-byte EDID including the CTA extension | – |
+| [`tools/edid_patch.py`](tools/edid_patch.py) | build a patched EDID / 4 KB sector / full image **as files** from your dump | – (no flash write tool here) |
+| [`tools/pi/`](tools/pi) | Raspberry Pi mode tests: `hztest.sh` (config.txt mode + reboot), `hz_pattern.sh` (test pattern), `hz_scan.sh` (automated scan via DDC/CI) | – |
+
+The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](analysis/README.md).
+
+## Not included
+
+- **Firmware images and flash dumps.** The vendor code is not ours to publish, and a full flash dump
+  contains the board's HDCP keys. Make your own backup with `rtd_isp_read.py`.
+- **Realtek SDK sources, reference builds and datasheets.** They are vendor documents. The notes give only
+  the facts needed (register names, pin functions, ordering-table entries).
+
+## Safety
+
+`rtd_isp_read.py` halts the scaler MCU while it reads (the display goes dark), then restarts it. Keep a
+SPI-clip programmer and a known-good dump before you write anything to the flash. This repository has
+no flash-write tool on purpose. On a Raspberry Pi with `start_file=start_cd.elf` in `config.txt`, never
+raise `gpu_mem` above 16: the Pi will not boot (see [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)).
+
+## Credits
+
+- [naorunaoru/rtdflash](https://github.com/naorunaoru/rtdflash) (MIT): the RTD2556 DDC ISP flash protocol
+  that `rtd_isp_read.py` re-implements (read only).
+- Public firmware images used for comparison: [prsyahmi/rtd_2556](https://github.com/prsyahmi/rtd_2556),
+  [public-radiation/RTD2556](https://github.com/public-radiation/RTD2556) and the Laser Bear (LBI) firmware
+  package.
