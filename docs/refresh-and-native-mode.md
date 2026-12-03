@@ -87,10 +87,26 @@ watchdog 1826, fixed DV total 1827 (`tools/rtd_isp_regs.py`). The picture is los
 The panel reports MSA-ignore support (DPCD `0x007 = C0`, `tools/rtd_isp_dpcd.py` reads DPCD over the scaler's AUX
 channel). The firmware has the code to set it but compiled it to 0 (board 1:988E–98D1). A 3-byte patch
 (1:9892 `64 40 70 03` → `23 00 60 03`) makes it set DPCD `0x107` bit 7 when the panel supports it, and `0x107` then
-reads `80`. 1762 lines still give no picture. So the panel accepts a frame of about 1700 lines at most (about 10 %
-over its nominal 1545), whatever the frame time: 1080p30 with 1600 lines at a 48 kHz line rate works. True VRR on
-this board would be roughly 55–60 Hz. A frame-buffered board can cover lower rates by repeating frames, which this
-board cannot.
+reads `80`. 1762 lines still give no picture, so MSA ignore is not the limit.
+
+What does limit it is the **duration of the vertical blank**, not the line count. The eDP link stays trained in every
+case (DPCD `0x202–0x204 = 77 77 01`), but the panel goes dark:
+
+| panel timing | V blank | blank time | result |
+|---|---|---|---|
+| 1080p24 / 1080p30 (1600 lines at 38–48 kHz) | 64 lines | 1.3–1.7 ms | OK |
+| native 50 Hz (1692 lines at 84.6 kHz) | 156 lines | 1.84 ms | OK |
+| native 48 Hz (1762 lines at 84.6 kHz) | 226 lines | 2.67 ms | black |
+| native 24 Hz, low clock (1646 lines at 39.5 kHz) | 110 lines | 2.78 ms | black |
+
+The panel tolerates very low line rates (long lines) but blanks once the vertical blank lasts more than roughly
+2–2.6 ms. The panel reports no PSR (DPCD `0x070 = 00`, eDP caps `0x700 = 00`). VRR over a line buffer stretches
+exactly that blank. At the highest usable line rate (~101 kHz, active ≈ 15.2 ms) the window is about 58–64 Hz.
+
+The Laser Bear firmware (RL6432 + DDR1) does not set MSA ignore either: it writes DPCD `0x107` as
+`(x & EF) | SSC<<4` (lbi 0:E8BD). Its display-format code has a free-run-from-memory branch with panel totals
+0x0614 / 0x063E (1556 / 1598 lines, lbi 3:9940–99B6). Outside the panel's window it runs the panel from DDR at its
+own short-blank timing, repeating frames. That is how a frame-buffered board covers 40 Hz, and this board cannot.
 
 ## Panel-native 2048×1536 from a Raspberry Pi 3
 
