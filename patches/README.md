@@ -16,6 +16,10 @@ included: make your own backup and work from it.
 | [menu_fastopen.asm](menu_fastopen.asm) | 1:25D7, from 1:A07A | open the menu when the mode settles; DCR off |
 | [input_auto.asm](input_auto.asm) | 1:FF4E | Input page Auto row and draw |
 | [sharpness_text_bank1.asm](sharpness_text_bank1.asm), [sharpness_text_bank2.asm](sharpness_text_bank2.asm) | 1:2601, 2:FF70 | Sharpness -2 … 2 |
+| [led_menu_bank7.asm](led_menu_bank7.asm), [led_menu_bank1.asm](led_menu_bank1.asm) | 7:FF00 from 7:DF78, 1:263D from 1:74DF | LED shows the active colour while the menu is open |
+| [input_fixed.asm](input_fixed.asm) | 1:2671, from 1:BDB2 | a fixed input (HDMI / USB-C) is no longer switched by cable events ([../docs/usb-c.md](../docs/usb-c.md)) |
+| [input_icon.asm](input_icon.asm) | 1:2686, from 1:D4CE | Input page icon on Auto when auto scan is on |
+| [menu_fastopen_v4.asm](menu_fastopen_v4.asm) | 1:26AE, from 1:A07A | menu opens at once while searching, without signal, or in fake power saving |
 
 Writing: build the 4 KB sector from your own current flash content, then
 `tools/rtd_isp_write.py patch SECTOR new.bin orig.bin` (it refuses if the flash differs from `orig.bin`, verifies,

@@ -75,6 +75,10 @@ Names come from Realtek SDK symbols (matched against reference builds) or from b
 | `D9D2` | 3–5 | sharpness 0–4 (2 = identity 1:1 table after the patch) |
 | `D9E2` | – | "Backlight sensor" (PWM0 from the ADC every loop); patched: unused, keypad debounce counter |
 | `DAFF` | 1–4 | source scan type: 0 fixed port, 1 auto |
+| `D9DD` | 0 | Type-C U3 mode: 0 = U3 on (USB 3 + 2 DP lanes preferred), 1 = off (patched getter: always off) |
+| `D9DD` | 4–5 | Type-C DP version: 0 = 1.1 (HBR), 1 = 1.2 (HBR2), 2 = 1.4 (patched getter: 0 reports 1.2) |
+| `D9E4` | – | "TypecCharge" / "Power to USB-C": 1 = request a power-role swap and source the USB-C device |
+| `DDFC`, `DDFD`, `DDFE` | – | patches: LED menu-colour flag, requested LED state, pending menu-open flag |
 
 The OSD state machine, text table, font and all menu changes are in [osd-menu.md](osd-menu.md); every flashed
 change is listed in [../patches/PATCHES.md](../patches/PATCHES.md).

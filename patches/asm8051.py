@@ -1,8 +1,8 @@
-"""Tiny two-pass 8051 assembler for the handful of instructions the auto-aspect patch uses."""
+"""Tiny two-pass 8051 assembler for the handful of instructions the patches use."""
 import re
 
 REG = {f'R{i}': i for i in range(8)}
-SFR = {'ACC': 0xE0, 'B': 0xF0, 'DPL': 0x82, 'DPH': 0x83}
+SFR = {'ACC': 0xE0, 'B': 0xF0, 'DPL': 0x82, 'DPH': 0x83, 'AR0': 0x00}
 
 
 def num(s):
@@ -64,6 +64,7 @@ def assemble(src, org):
             base = {'ANL': 0x50, 'ORL': 0x40, 'XRL': 0x60, 'ADD': 0x20, 'ADDC': 0x30, 'SUBB': 0x90}[op]
             if U[1].startswith('#'): return [base + 4, num(a[1])]
             if U[1] in REG: return [base + 8 + REG[U[1]]]
+            if U[1] in SFR and op in ('ANL', 'ORL', 'XRL'): return [base + 5, SFR[U[1]]]
         if op == 'CLR' and U == ['A']: return [0xE4]
         if op == 'CLR' and U == ['C']: return [0xC3]
         if op == 'SETB' and U == ['C']: return [0xD3]

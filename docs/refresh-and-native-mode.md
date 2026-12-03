@@ -148,14 +148,15 @@ framebuffer_depth=32
 hdmi_force_hotplug=1
 hdmi_group=2
 hdmi_mode=87
-# 2048 + 16/32/32 = 2128 total, 1536 + 3/5/1 = 1545 total, 180 MHz -> 84.6 kHz, 54.8 Hz
-hdmi_timings=2048 0 16 32 32 1536 0 3 5 1 0 0 0 55 0 180000000 1
+# 2048 + 16/32/32 = 2128 total, 1536 + 3/5/1 = 1545 total, 197.27 MHz -> 92.7 kHz, 60.0 Hz
+hdmi_timings=2048 0 16 32 32 1536 0 3 5 1 0 0 0 60 0 197265600 1
 hdmi_pixel_freq_limit=230000000
 ```
 
-This mode is at the panel's lower edge: the scaler stretches the panel H total so DCLK passes its 190 MHz check,
-which leaves the panel at about 190–199 MHz, a little under its 202 MHz minimum. A fully in-spec native input
-would need about 196 MHz from the Pi (~59 Hz). It works as it is.
+60 Hz at 197.27 MHz gives a 92.7 kHz panel line rate, the datasheet's typical value (92.9 kHz), and runs stable on a
+Pi 3 with this minimal blanking. The earlier choice, 55 Hz at 180 MHz (`... 55 0 180000000 1`), also works but sits
+at the panel's lower edge (about 190–199 MHz, under its 202 MHz minimum). The EDID's old 205 MHz timing with a wider
+H blank was the unstable one.
 
 Checked with a test pattern of 1-px line gratings (`tools/pi/hz_pattern.sh`): the lines are crisp at 2048×1536
 with no moire, so the image is truly 1:1.

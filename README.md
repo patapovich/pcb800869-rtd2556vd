@@ -15,8 +15,8 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
   1080p50/30/24 and 65 Hz+ give "No Support". **The panel itself is far more tolerant:** with the firmware's
   190 MHz floor patched to 50 MHz (3 bytes) the board shows 1080p 23.976/24/30/50 and 720p50 cleanly.
   → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
-- **Panel-native 2048×1536 works from a Raspberry Pi 3** at 54.8 Hz / 180 MHz. 205 MHz (60 Hz) is
-  unstable on the Pi 3. → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
+- **Panel-native 2048×1536 works from a Raspberry Pi 3** at 60 Hz / 197.27 MHz with minimal blanking (the vendor
+  EDID's 205 MHz timing was unstable). → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
 - **The YKLZJB-V2 adapter ignores both the scaler's backlight enable and its PWM**, so the backlight stays
   lit on "no signal". The fix is a hardware mod on the adapter, not a firmware patch.
   → [docs/backlight-adapter.md](docs/backlight-adapter.md)
@@ -36,6 +36,9 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
 - **OSD menu reworked**: unused rows and the Audio page removed, hidden Aspect and Auto Select rows enabled,
   Sharpness shown as −2 … 2 with a pixel-exact 0, the menu works without a picture, DCR forced off.
   → [docs/osd-menu.md](docs/osd-menu.md)
+- **USB-C**: the board has two USB-C sockets ("TYPEC" for video, "5V IN" for power only). A hidden DP 1.1 default
+  and a USB 3 preference limited Windows to 1600×1200; two getter patches give HBR2 and four lanes, so 2048×1536 @
+  60 Hz works. A fixed input choice now holds when cables are plugged. → [docs/usb-c.md](docs/usb-c.md)
 - **Keypad**: the vendor's two-sample, 1 ms "debounce" let release ramps through other ADC windows act as Exit or the
   opposite direction. Rewritten scan with measured windows and 40/80 ms debounce. → [docs/keypad.md](docs/keypad.md)
 - **All flashed changes**, with 8051 sources, a small assembler and an emulator. → [patches/](patches/README.md)

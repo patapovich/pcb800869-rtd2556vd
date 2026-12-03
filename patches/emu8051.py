@@ -1,4 +1,4 @@
-"""Minimal 8051 emulator for the opcodes the auto-aspect patch uses; runs the real machine code."""
+"""Minimal 8051 emulator for the opcodes the patches use; runs the real machine code."""
 
 
 class CPU:
@@ -62,6 +62,10 @@ class CPU:
             elif op == 0xD3: self.cy = 1; pc += 1
             elif op == 0x33: n = self.A << 1 | self.cy; self.cy = n >> 8; self.A = n; pc += 1
             elif op == 0x13: n = self.A | self.cy << 8; self.cy = n & 1; self.A = n >> 1; pc += 1
+            elif 0x48 <= op <= 0x4F: self.A = self.A | self.R(op - 0x48); pc += 1
+            elif op in (0x45, 0x55, 0x65):
+                v = self.rd(b1); self.A = (self.A | v) if op == 0x45 else (self.A & v) if op == 0x55 else (self.A ^ v); pc += 2
+            elif op == 0x73: pc = (self.dptr + self.A) & 0xFFFF
             elif 0xE8 <= op <= 0xEF: self.A = self.R(op - 0xE8); pc += 1
             elif 0xF8 <= op <= 0xFF: self.setR(op - 0xF8, self.A); pc += 1
             elif 0x78 <= op <= 0x7F: self.setR(op - 0x78, b1); pc += 2

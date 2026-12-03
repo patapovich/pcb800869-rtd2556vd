@@ -12,7 +12,7 @@
   2:8126 (indices 0x00–0x6D)**, not the generic pointer table at 2:5641. Selected indices: `00` Picture, `02` Color,
   `04` Input, `05` Audio, `06` Other, `0A` Brightness, `0B` Contrast, `0C` Sharpness, `17` Temperature, `18` Eco,
   `1C` Hue, `1D` Saturation, `1F` Aspect, `22` DCR, `2C` Auto Select, `51` Off, `52` On, `5B` Full, `5C` 16:9,
-  `61` Backlight Sensor, `62` Exit, `63` Return, `67` TypeC, `68` HDMI. Each text holds 12 language copies
+  `61` Backlight Sensor, `62` Exit, `63` Return, `64` TypecCharge (now "Power to USB-C"), `67` TypeC (now "USB-C"), `68` HDMI. Each text holds 12 language copies
   separated by `FF`.
 - Font: 74 glyphs at 6:26E1, 27 bytes each, in the order of the SDK font table: `01` space, `08` "-", `0B`–`14`
   digits, `15` ":", `1A` "A" … There is no "+".
@@ -37,9 +37,11 @@ All of them are in [../patches/PATCHES.md](../patches/PATCHES.md) with sources i
 | DCR forced off | the OSD state 0 handler clears `D9D4` bit 4 on every pass; DCR is the vendor's backlight-PWM modulation by picture content |
 | Color: Temperature, Hue, Saturation, Return | Backlight Sensor row removed, Return moved up; the sensor's ADC→PWM loop (1:FE49) never runs |
 | Other: Aspect selectable | navigation stops on the row, normal colours, value list shows Full and Auto ([aspect-ratio.md](aspect-ratio.md)) |
-| Input: TypeC, HDMI, Auto, Return | the vendor's hidden Auto Select row (state 0x25) shown with a short "Auto" label; HDMI / TypeC are fixed ports again: the no-signal / no-cable events no longer switch the source to auto scan (with the cable unplugged the stock firmware jumped to the empty Type-C input and stayed there) |
+| Input: USB-C, HDMI, Auto, Return | the vendor's hidden Auto Select row (state 0x25) shown with a short "Auto" label; HDMI / USB-C are fixed ports again: the no-signal / no-cable events no longer switch the source to auto scan (with the cable unplugged the stock firmware jumped to the empty Type-C input and stayed there), and the vendor's "last plugged input wins" routine (1:F436 → 1:BDB2, driven by the HDMI 5 V pin `FE05` and the Type-C state) only runs in Auto and no longer turns Auto into a fixed port. The selection icon sits on Auto when auto scan is on (before, it marked the active port, so Auto looked like a fixed choice). Details in [usb-c.md](usb-c.md) |
+| Other: "Power to USB-C" | the vendor's "TypecCharge" row renamed; On lets the board become the power source of a USB-C device ([usb-c.md](usb-c.md)) |
+| LED | while the menu is open the red states (search, power saving) show the active colour; `UserInterfaceKeyPadLedControl` 7:DF78 keeps the requested state in `DDFD` and the OSD dispatcher (1:74DF) re-applies it when the menu opens or closes |
 | Sharpness shown as -2 … 2 | five new texts (indices 0x6E–0x72) through a lookup extension at 2:8115; level 2 (shown 0) uses an identity 1:1 table: pixel-exact at native resolution ([refresh-and-native-mode.md](refresh-and-native-mode.md)) |
-| Menu key without a picture | modes 4/5 open the menu; real power saving: the press wakes the display and sets a flag, the menu opens as soon as the mode settles; fake power saving: backlight on and open at once; an open menu postpones the power-saving timers (events 6/7) |
+| Menu key without a picture | modes 4/5 open the menu; real power saving: the press wakes the display and sets a flag (`DDFE`); as soon as the power status is normal and the mode is searching (2), no support (4), no signal (5) or fake power saving (6), the panel is powered and the menu opens (the Type-C search alone takes 4.5 s); fake power saving at the press: panel on and open at once; an open menu postpones the power-saving timers (events 6/7). Waking from real power saving (no cable on the selected input) still takes a few seconds: that is the firmware's own wake-up |
 | Rocker "+" with the menu closed | opens the brightness quick-adjust instead of volume |
 | Keypad | new scan with debounce ([keypad.md](keypad.md)) |
 | Messages | "HDMI" input name, Power Saving, No Signal and No Cable messages hidden ([firmware.md](firmware.md)) |

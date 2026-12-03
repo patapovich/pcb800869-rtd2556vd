@@ -101,4 +101,7 @@ sector is being written. Reads without halting the MCU return the previous comma
 
 The MCU's DDC slaves (0x4A ISP, 0x37 DDC/CI, 0x35 debug) are routed to the DDC lines of the selected input only.
 When the firmware has switched to the Type-C input, every transfer on the HDMI DDC bus fails (`errno 5`) until
-HDMI is selected again from the OSD.
+HDMI is selected again from the OSD. The EDID at 0x50 still answers (it is a separate SRAM), so do not use it as
+the "bus is ready" check before a write: read the DDC/CI timing report and look for the HDMI source's own H/V
+frequency instead. An ISP write resets the MCU; with the stock firmware a plugged-in USB-C source then won the
+input at boot (fixed with the input patch, see [usb-c.md](usb-c.md)).
