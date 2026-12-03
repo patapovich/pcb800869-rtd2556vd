@@ -16,6 +16,20 @@ Separately, `UserCommonInterfaceCheckResolutionNoSupport` (bank 2 `0xE69C`) reje
 10.0–220.0 kHz, V frequency below 23.0 Hz, fewer than 240 lines, or 4096 pixels or more per line. This build has no
 upper V-frequency check.
 
+## Panel specification (LG LP097QX1-SPC1, Table 6)
+
+| | min | typ | max |
+|---|---|---|---|
+| DCLK | 202 MHz | 205.21 MHz | 208 MHz |
+| H period | 2160 | 2208 | 2348 clocks |
+| V period | 1525 | 1549 | 1584 lines |
+| line rate (derived) | 86.0 kHz | 92.9 kHz | 96.3 kHz |
+| frame rate (derived) | ~54.3 Hz | 60.0 Hz | ~63.1 Hz |
+
+The datasheet has no separate frame-rate row and no panel self-refresh. The firmware window (190–220 MHz) is
+wider than the panel's. 24/25/30 Hz would need roughly 2800–3500 lines or an ~85 MHz clock, far outside the
+spec. 50 Hz is also below it, yet 52 Hz worked in the tests below.
+
 ## Measured (Raspberry Pi 3 → PCB800869, state read over DDC/CI)
 
 Scaler state from the DDC/CI timing report and VCP D6 (`1` = displaying, `2` = standby / No Support), using
@@ -63,6 +77,10 @@ hdmi_mode=87
 hdmi_timings=2048 0 16 32 32 1536 0 3 5 1 0 0 0 55 0 180000000 1
 hdmi_pixel_freq_limit=230000000
 ```
+
+This mode is at the panel's lower edge: the scaler stretches the panel H total so DCLK passes its 190 MHz check,
+which leaves the panel at about 190–199 MHz, a little under its 202 MHz minimum. A fully in-spec native input
+would need about 196 MHz from the Pi (~59 Hz). It works as it is.
 
 Checked with a test pattern of 1-px line gratings (`tools/pi/hz_pattern.sh`): the lines are crisp at 2048×1536
 with no moire, so the image is truly 1:1.
