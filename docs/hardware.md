@@ -53,6 +53,12 @@ restored afterwards):
 | P4_00–0B (DDR pad / PHY control) | writable (reset value P4_00 = 0E) |
 | P4_A0–BF (memory controller core: timing, refresh, MCU access) | ignore writes, read 00 |
 
+Control experiment: the vendor firmware keeps the analog ADI power group off (P6F_26 = 02, P0_F1 bit 6 = 0,
+because VGA is unused), and ADI registers such as P0_E2 then ignore writes too. With ADI powered and de-isolated
+by the SDK sequence (P1D_15 bit 0, P6F_26 bits 4/5 → F0, isolation off), P0_E2 becomes writable, but MPLL
+(P0_F7–FE) and the controller core (P4_A1–B7, which the SDK read-modify-writes) still ignore writes. The other SDK
+power groups (Top: on; DPHY, U3, TPC, HDCP22) hold no memory blocks.
+
 Following the SDK's DDR1 bring-up (MPLL 220 MHz, power enable, system initial, control reset), the controller
 never leaves reset (P4_B5 bit 0 stays 0). The MCU read-write check with an RX IEN phase sweep (0–127) reads only
 zeros. The SDRAM path uses the same MPLL and page-4 controller. So on this RTD2556VD the memory clock and
