@@ -29,6 +29,8 @@ details: [PATCHES.md](PATCHES.md).
 - The menu opens without a picture: in no-signal and power-saving states the key wakes the panel and the menu
   appears; while the input is still being searched it opens at once.
 - While the menu is open the LED shows the "active" colour instead of the red search / power-saving colour.
+- Rocker **+ / −** with the menu closed changes the brightness on the first press (before: the first press only
+  opened the brightness window), and holding it keeps adjusting from the start.
 - The input-name ("HDMI" / "USB-C"), Power Saving, No Signal and No Cable messages are hidden (with `messages`
   they can be switched back on).
 

@@ -1604,6 +1604,12 @@
     "new": "ff00"
    },
    {
+    "offset": 106726,
+    "length": 2,
+    "sha256_old": "e65a6c21d62dce1aa02f8e19f87286ade3e4e3de7af92283b3c54c367f133e24",
+    "new": "ffc6"
+   },
+   {
     "offset": 112327,
     "length": 1,
     "sha256_old": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
@@ -1712,10 +1718,10 @@
     "new": "d924fdb40300400380f422e42290dc61e07007a3e0700302fdb9d0e0d0e07d067fb87e0b1203b4027a5f7f0212048c7d067fb87e0b1203b4e422"
    },
    {
-    "offset": 131033,
-    "length": 35,
-    "sha256_old": "6748d135279f2f6567188298d7989d8c9474169f6e2576395e45684bc3d4e073",
-    "new": "90ddfe74a5f0740122127a7890ddfee0b4a50fe4f090dc61f0a304f012e71112ae6822"
+    "offset": 131014,
+    "length": 54,
+    "sha256_old": "1d15acfeb2edbd16f21951af2d9db31a9dd540a6f27b5cddef7c69e5ec1ee00c",
+    "new": "bf880d129bd090dc65e04408f002e3e4029bd090ddfe74a5f0740122127a7890ddfee0b4a50fe4f090dc61f0a304f012e71112ae6822"
    },
    {
     "offset": 515960,
@@ -2361,7 +2367,7 @@
     "sharpness"
    ],
    "default": true,
-   "description": "OSD menu rework: Eco, DCR and Backlight Sensor rows removed (DCR forced off), the menu opens without a picture and at once while searching, the LED shows the active colour while the menu is open; the input-name, Power Saving, No Signal and No Cable messages are hidden."
+   "description": "OSD menu rework: Eco, DCR and Backlight Sensor rows removed (DCR forced off), the menu opens without a picture and at once while searching, the LED shows the active colour while the menu is open; the input-name, Power Saving, No Signal and No Cable messages are hidden. The rocker +/- with the menu closed changes the brightness on the first press and repeats while held."
   },
   {
    "id": "inputs",
@@ -2430,5 +2436,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "b7e748bea7e5a966ad1b5d8f0be27190383a22b1f28a1fc524b1b90dbd9b169e"
+ "all_features_sha256": "d749a56d4a0d4e47364501577e09ba6ba32f25c1427c6569beed455902b5c8af"
 }

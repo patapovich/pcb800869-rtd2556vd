@@ -47,6 +47,7 @@ class CPU:
             elif op == 0xA3: self.dptr = (self.dptr + 1) & 0xFFFF; pc += 1
             elif op == 0x54: self.A &= b1; pc += 2
             elif op == 0x64: self.A ^= b1; pc += 2
+            elif op == 0x44: self.A |= b1; pc += 2
             elif op == 0x74: self.A = b1; pc += 2
             elif op == 0xE4: self.A = 0; pc += 1
             elif op == 0x14: self.A = (self.A - 1) & 0xFF; pc += 1

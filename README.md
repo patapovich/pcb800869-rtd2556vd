@@ -22,6 +22,7 @@ open anything, and one command restores the original firmware.
 - **Input selection that sticks:** plugging in a cable no longer switches inputs. Auto is there when you want it.
 - **A clean screen:** no "HDMI" or "No Signal" pop-ups (Other → Messages turns them back on), and front LEDs
   you can switch off (Other → LED).
+- **Brightness on the rocker:** + / − change it on the first press and keep going while held.
 - **Reliable menu key**, and a **tidy menu** that opens even without a signal.
 - **EDID tuned for the panel:** a stable native timing.
 
