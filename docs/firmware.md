@@ -97,6 +97,17 @@ separate call sites. Applied to this board on 2026-12-03 with
 `tools/rtd_isp_write.py patch 0x17000 new.bin orig.bin` (sector 0x17000, verify pass). The message no longer
 appears when the signal comes back.
 
+The other status messages come from the same OSD event handler (board 1:794D–79FF), and both patches below are
+applied on this board:
+
+| message | code | patch |
+|---|---|---|
+| No Signal (0) / No Cable (1) | 1:794D / 1:7971 → 1:7973 `LCALL 7A75` (= `OsdDispOsdMessage(R7)` ; `PanelPowerAction(BL on)`) ; timer 6, 3000 ms → power-saving step | flash `0x17975` `75` → `78`: call 7A78, which skips the message but keeps backlight-on and the timer |
+| Power Saving (8) | 1:79C8 `OsdDispDisableOsd` ; 1:79CB `MOV R7,#8 ; LCALL 5C2F` ; backlight on ; timer 7, 2000 ms → go to power saving | flash `0x179CB–CF` → 5 × `00` (NOP) |
+| No Support (2) | 1:7985 → `LCALL 7A75` | unchanged, so an unusable mode still says so |
+
+On signal loss the panel now just goes dark; the power-saving sequence itself runs as before.
+
 ## Power saving and PWM
 
 The power-action dispatcher (vendor 5:A28A, jump table 5:A29E) drives `ScalerMcuPwmControl`: action 2 turns PWM0 on,
