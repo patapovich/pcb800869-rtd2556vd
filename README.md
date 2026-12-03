@@ -4,6 +4,8 @@ Better firmware for the **PCB800869** HDMI / USB-C → eDP board (Realtek RTD255
 2048×1536 iPad 3/4 panel). Patches your own board over the HDMI cable: no programmer, no opening the board, one
 command back to the original.
 
+![PCB800869 board, front and back, and the YKLZJB-V2 backlight adapter](docs/images/pcb800869-board.jpg)
+
 ## Features
 
 - **Full 2048×1536 @ 60 Hz over USB-C.** Stock stops at 1600×1200.
