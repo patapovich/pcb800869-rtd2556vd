@@ -46,8 +46,10 @@ memory, but this part does not have it.
 **Consequences:**
 - **No frame-rate conversion:** the panel always runs at the input refresh rate. See
   [refresh-and-native-mode.md](refresh-and-native-mode.md).
-- **No porting from LBI:** Laser Bear firmware (RL6432) cannot be ported to this board. Its EDID has no wider
-  range either; the difference is that the LBI board has a frame buffer.
+- **No porting from LBI:** Laser Bear firmware (RL6432) cannot be ported to this board. The Laser Bear board has
+  DDR1, but by user reports it frame-syncs too (FreeSync 40–60 Hz, 1–2 ms lag). Its firmware simply allows that
+  range; this board's stock firmware stops at ~52 Hz, which a 3-byte patch lifts
+  ([refresh-and-native-mode.md](refresh-and-native-mode.md)).
 - **FreeSync:** the VD datasheet lists AMD FreeSync over HDMI and VESA Adaptive-Sync, but the PCB800869
   firmware contains no FreeSync code.
 

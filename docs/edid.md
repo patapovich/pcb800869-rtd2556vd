@@ -38,8 +38,9 @@ Several of these timings fall outside what the scaler accepts (see
 | PCB800869 1366×768 build | V 55–76 Hz, 140 MHz | – | – |
 | JBM55P9 | V 50–76 / 56–76 Hz | – | – |
 
-The Laser Bear EDID is not "wider". It omits the range descriptor, and its board has a frame buffer, so off-rate
-inputs are harmless there.
+The Laser Bear EDID is not "wider"; it just omits the range descriptor. The Laser Bear board has DDR1 and FRC code,
+but users report that it frame-syncs like this board: FreeSync 40–60 Hz, not 70–75 Hz, and 1–2 ms input lag, which
+rules out a buffered fixed-rate panel. Its advantage is a firmware that accepts that range (and VRR).
 
 ## Patch generator
 
