@@ -1,0 +1,87 @@
+# What the patches change
+
+The features of [`manifest.json`](manifest.json), as applied by [`../tools/rtd_patcher.py`](../tools/rtd_patcher.py)
+([how](../docs/patching.md)). All of them together are what runs on the board these notes come from. Byte-level
+details: [PATCHES.md](PATCHES.md).
+
+## refresh: wider input range
+
+- The firmware rejected every timing whose panel clock was under 190 MHz ("No Support" for 1080p 24/30/50 Hz,
+  720p50 and similar). The floor is 50 MHz now; the panel itself shows these modes cleanly.
+- eDP MSA ignore. Background: [../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md).
+
+## aspect: Aspect Full / Auto
+
+- Other → Aspect can be selected: **Full** stretches to the panel, **Auto** keeps the picture's shape where the
+  input timing allows it (side bars always, top/bottom bars only with a long vertical blank).
+  Background: [../docs/aspect-ratio.md](../docs/aspect-ratio.md).
+
+## sharpness: Sharpness −2 … 2
+
+- Picture → Sharpness is shown as −2 … 2. **0 is a pixel-exact 1:1 filter**, so a 2048×1536 input is shown without
+  extra sharpening or softening.
+
+## menu: OSD menu rework (needs sharpness)
+
+- Picture: Brightness, Contrast, Sharpness. Eco and DCR are gone, and DCR (picture-dependent backlight modulation)
+  is forced off.
+- Color: Temperature, Hue, Saturation. Backlight Sensor is gone (its light-sensor loop no longer runs).
+- The menu opens without a picture: in no-signal and power-saving states the key wakes the panel and the menu
+  appears; while the input is still being searched it opens at once.
+- While the menu is open the LED shows the "active" colour instead of the red search / power-saving colour.
+- The input-name ("HDMI" / "USB-C"), Power Saving, No Signal and No Cable messages are hidden (with `messages`
+  they can be switched back on).
+
+## inputs: input selection
+
+- Input page: USB-C, HDMI, **Auto** (the vendor's hidden Auto Select row), Return.
+- A fixed HDMI or USB-C choice stays fixed: plugging or unplugging cables no longer switches the board to the other
+  input or to auto scan. The vendor's "last plugged input wins" only runs in Auto.
+- The selection icon sits on Auto when auto scan is on. Background: [../docs/usb-c.md](../docs/usb-c.md).
+
+## keypad: reliable keys
+
+- The rocker key scan is rewritten: measured ADC windows and a 40 ms (sides) / 80 ms (centre) debounce. The vendor's
+  1 ms two-sample check let a released key pass through other windows and act as Exit or the opposite direction.
+  Background: [../docs/keypad.md](../docs/keypad.md).
+
+## edid: EDID for this panel
+
+- Both EDIDs (HDMI and USB-C): no audio, preferred mode 2048×1536 @ 60 Hz at 197.27 MHz with minimal blanking,
+  range 23–60 Hz / 15–95 kHz / 200 MHz, the 4:3 modes, and the screen size.
+  Background: [../docs/edid.md](../docs/edid.md).
+
+## audio: no Audio page
+
+- The main menu is Picture, Color, Other, Input, Exit.
+- "+" with the menu closed opens the brightness quick adjust instead of the volume.
+- Leave this out (`--exclude audio`) if you use the board's audio output. `edid` also removes audio from the EDID,
+  so to keep audio leave out both.
+
+## usbc: USB-C at full resolution
+
+- The USB-C input now runs DP 1.2 (HBR2) with four lanes, so 2048×1536 @ 60 Hz works over USB-C (before: a hidden
+  DP 1.1 default and a USB 3 preference limited it to 1600×1200).
+- Labels: "TypeC" → "USB-C", "TypecCharge" → "Power to USB-C". Background: [../docs/usb-c.md](../docs/usb-c.md).
+
+## backlight: dimming and off
+
+- The board's own PWM output reaches no pin in this build, so the patch switches the backlight enable (pin 79) as a
+  software PWM at about 341 Hz.
+- Picture → Brightness, the "+" quick adjust and DDC/CI VCP 0x10 all set the **backlight**, on a perceptually even
+  curve from 13/255 to full. The digital picture brightness stays neutral.
+- Brightness changes are saved about 1.5 s after the last change, once, with the backlight held steady while the
+  flash is written. DDC/CI brightness changes are not saved (a host re-sends them after power-up).
+- Needs an adapter whose boost converter follows the backlight enable. **YKLZJB-V2: bridge R4.** Without it the
+  backlight stays on as before. Background: [../docs/backlight-adapter.md](../docs/backlight-adapter.md).
+
+## messages: Messages Off / On (needs menu and backlight)
+
+- Other → **Messages** (in place of Language): On shows the input-name, Power Saving, No Signal and No Cable
+  messages, Off hides them. Default Off; Reset sets Off. The menu language stays as it is.
+
+## Not changed
+
+- The panel timing, colour processing, contrast, colour temperature, hue and saturation.
+- Power saving itself: with no signal the board still goes to power saving after a few seconds.
+- Factory Reset: it still restores the vendor defaults.

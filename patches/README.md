@@ -4,6 +4,9 @@ Sources and a byte list of the changes made to this board's firmware. **The addr
 (dumped 2026-12-03); other PCB800869 builds differ ([../docs/firmware.md](../docs/firmware.md)). No firmware image is
 included: make your own backup and work from it.
 
+- [CHANGES.md](CHANGES.md): what the patches change, by feature
+- [manifest.json](manifest.json): the changes for [`../tools/rtd_patcher.py`](../tools/rtd_patcher.py), grouped by feature, new bytes plus a
+  SHA-256 of the original bytes ([how to patch your board](../docs/patching.md))
 - [PATCHES.md](PATCHES.md): every change, in the order written, as flash offset, old and new bytes
 - [asm8051.py](asm8051.py): minimal two-pass 8051 assembler for the instructions these patches use
 - [emu8051.py](emu8051.py): minimal 8051 emulator used to test the new code with the firmware calls stubbed

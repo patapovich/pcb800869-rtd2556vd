@@ -45,6 +45,9 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
 - **Keypad**: the vendor's two-sample, 1 ms "debounce" let release ramps through other ADC windows act as Exit or the
   opposite direction. Rewritten scan with measured windows and 40/80 ms debounce. → [docs/keypad.md](docs/keypad.md)
 - **All flashed changes**, with 8051 sources, a small assembler and an emulator. → [patches/](patches/README.md)
+- **Patch your own board**: `tools/rtd_patcher.py` applies the changes to your own flash backup (the repository holds
+  only the new bytes and hashes of the old ones, no firmware) and `rtd_isp_write.py patch-set` writes them in one
+  session. → [docs/patching.md](docs/patching.md), list of changes: [patches/CHANGES.md](patches/CHANGES.md)
 
 ## Tools
 
@@ -57,7 +60,8 @@ gives `/dev/i2c-2`.
 | [`tools/rtd_isp_read.py`](tools/rtd_isp_read.py) | flash backup over DDC ISP (0x4A): `id`, `read ADDR LEN OUT` (~140 s per MB) | ISP control registers only; never erases or programs |
 | [`tools/ddc_status.py`](tools/ddc_status.py) | DDC/CI timing report (measured H/V frequency) + VCP D6 power state + bus probe | DDC/CI requests only |
 | [`tools/rtd_dbg.py`](tools/rtd_dbg.py) | Realtek debug I2C (0x35) XDATA read/write | yes, on `write`/`bl-*` (only answers while the OSD DDC/CI option is off) |
-| [`tools/rtd_isp_write.py`](tools/rtd_isp_write.py) | patch one 4 KB flash sector over DDC ISP with protection handling, verify and automatic restore (`status`, `unprotect-test`, `patch`) | **yes**: erases and programs one sector |
+| [`tools/rtd_isp_write.py`](tools/rtd_isp_write.py) | patch 4 KB flash sectors over DDC ISP with protection handling, verify and automatic restore (`status`, `unprotect-test`, `patch`, `patch-set DIR [--revert]` for a whole set in one session) | **yes**: erases and programs sectors |
+| [`tools/rtd_patcher.py`](tools/rtd_patcher.py) | `list` / `check BACKUP` / `build BACKUP OUTDIR`: apply [patches/manifest.json](patches/manifest.json) to your own flash backup ([docs/patching.md](docs/patching.md)) | – |
 | [`tools/rtd_isp_memtest.py`](tools/rtd_isp_memtest.py) | embedded-memory presence test (SDK DDR1 bring-up + MCU read/write with phase sweep), restores all registers | scaler MPLL / memory-controller registers only |
 | [`tools/rtd_isp_regs.py`](tools/rtd_isp_regs.py), [`tools/rtd_isp_dpcd.py`](tools/rtd_isp_dpcd.py) | read the scaler's display-timing registers / the eDP panel's DPCD over DDC ISP | AUX/index registers only (reads) |
 | [`tools/edid_decode.py`](tools/edid_decode.py) | decode a 256-byte EDID including the CTA extension | – |
@@ -71,7 +75,7 @@ The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](
 ## Not included
 
 - **Firmware images and flash dumps.** The vendor code is not ours to publish, and a full flash dump
-  contains the board's HDCP keys. Make your own backup with `rtd_isp_read.py`.
+  contains the board's HDCP keys. Make your own backup with `rtd_isp_read.py`; the patcher works on it.
 - **Realtek SDK sources, reference builds and datasheets.** They are vendor documents. The notes give only
   the facts needed (register names, pin functions, ordering-table entries).
 

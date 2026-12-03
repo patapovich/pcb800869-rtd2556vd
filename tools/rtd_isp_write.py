@@ -15,11 +15,16 @@ follows naorunaoru/rtdflash (MIT). In ISP mode the I2C sub-address is the FFxx l
   patch SECTOR NEW.bin ORIG.bin       erase + program one sector; refuses unless the flash sector
                                       equals ORIG.bin; verifies; on any mismatch rewrites ORIG.bin;
                                       always restores the original status registers and WP
+  patch-set DIR [--revert]            every sector_XXXXX_new.bin / sector_XXXXX_orig.bin pair in DIR, in one ISP
+                                      session: first checks that each flash sector equals ORIG (or already NEW)
+                                      and writes nothing otherwise; then writes and verifies them in address order;
+                                      stops at the first failure (that sector is restored); the MCU restarts only
+                                      at the end. --revert swaps NEW and ORIG (undo a set)
 
 The flash write-protect pin is MCU GPIO FE02 (pin 29, 0 = protected), reached in ISP mode through
 the scaler indirect port (F4 = register, F5 = data; register 9F selects the page).
 """
-import argparse, hashlib, sys, time
+import argparse, hashlib, os, re, sys, time
 from rtd_isp_read import Bus, ISP, enter_isp, resume, jedec
 
 SECTOR = 0x1000
@@ -140,10 +145,28 @@ def write_sector(b, addr, data):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('-b', '--bus', type=int, default=2)
-    p.add_argument('cmd', choices=['status', 'unprotect-test', 'patch'])
+    p.add_argument('cmd', choices=['status', 'unprotect-test', 'patch', 'patch-set'])
     p.add_argument('args', nargs='*')
+    p.add_argument('--revert', action='store_true', help='patch-set: write ORIG where the flash holds NEW')
     a = p.parse_args()
     b = Bus(a.bus)
+    pairs = []
+    if a.cmd == 'patch-set':
+        d = a.args[0]
+        for f in sorted(os.listdir(d)):
+            m = re.match(r'sector_([0-9a-fA-F]+)_new\.bin$', f)
+            if not m:
+                continue
+            addr = int(m.group(1), 16)
+            new = open(os.path.join(d, f), 'rb').read()
+            orig = open(os.path.join(d, 'sector_%s_orig.bin' % m.group(1)), 'rb').read()
+            if addr % SECTOR or len(new) != SECTOR or len(orig) != SECTOR:
+                sys.exit('%s: sector address must be 4 KB aligned and both files exactly 4096 bytes' % f)
+            pairs.append((addr, orig, new) if a.revert else (addr, new, orig))
+        pairs.sort()
+        if not pairs:
+            sys.exit('no sector_XXXXX_new.bin / _orig.bin pairs in ' + d)
+        print('%d sectors: %s' % (len(pairs), ' '.join('%05X' % x[0] for x in pairs)))
     if a.cmd == 'patch':
         addr = int(a.args[0], 0)
         new, orig = open(a.args[1], 'rb').read(), open(a.args[2], 'rb').read()
@@ -164,6 +187,21 @@ def main():
             return
         if jid != bytes.fromhex('5e6014'):
             sys.exit('unexpected flash ID, refusing')
+        if a.cmd == 'patch-set':
+            todo = []
+            for addr, new, orig in pairs:
+                cur = read(b, addr, SECTOR)
+                if cur == new:
+                    print('  %05X already NEW' % addr)
+                elif cur == orig:
+                    todo.append((addr, new, orig))
+                else:
+                    sys.exit('  %05X differs from both ORIG and NEW (%s): nothing written'
+                             % (addr, hashlib.sha256(cur).hexdigest()[:16]))
+            if not todo:
+                print('every sector already holds NEW; nothing to do')
+                return
+            print('%d sectors to write' % len(todo))
         try:
             wp_set(b, 0x01)
             wrsr(b, 0x00, sr2)
@@ -173,7 +211,10 @@ def main():
                 sys.exit('could not clear block protection, nothing erased')
             if a.cmd == 'unprotect-test':
                 return
-            do_patch(b, addr, new, orig)
+            if a.cmd == 'patch-set':
+                do_patch_set(b, todo)
+            else:
+                do_patch(b, addr, new, orig)
         finally:
             wrsr(b, sr1, sr2)
             r1, r2 = rdsr(b, 0x05), rdsr(b, 0x35)
@@ -182,6 +223,24 @@ def main():
                 r1, r2, 'OK' if (r1, r2) == (sr1, sr2) else 'MISMATCH', wp_get(b)))
     finally:
         resume(b)
+
+
+def do_patch_set(b, todo):
+    for n, (addr, new, orig) in enumerate(todo):
+        print('writing sector 0x%06X (%d/%d) ...' % (addr, n + 1, len(todo)), flush=True)
+        got = write_sector(b, addr, new)
+        if got == new:
+            print('  VERIFY PASS')
+            continue
+        bad = [i for i in range(SECTOR) if got[i] != new[i]]
+        print('  VERIFY FAIL: %d bytes differ (first +0x%03X); restoring ORIG' % (len(bad), bad[0]))
+        got = write_sector(b, addr, orig)
+        print('  RESTORE', 'PASS' if got == orig else 'FAIL - keep the backup, use an SPI programmer')
+        done = [x[0] for x in todo[:n]]
+        print('stopped. Written before the failure: %s. Run the same command again to continue, or with --revert '
+              'to undo them.' % (' '.join('%05X' % x for x in done) or 'none'))
+        sys.exit(1)
+    print('ALL %d SECTORS VERIFIED' % len(todo))
 
 
 def do_patch(b, addr, new, orig):
