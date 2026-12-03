@@ -11,8 +11,9 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
 - **The chip is RL6492 family, not RL6432.** The RTD2556VD has no embedded frame buffer: no DDR1, no FRC,
   no overdrive. The panel always runs at the input refresh rate. Firmware for RTD2556T boards (RL6432, e.g.
   Laser Bear) cannot run on this board. → [docs/hardware.md](docs/hardware.md)
-- **The scaler accepts a panel line rate of about 82–101 kHz** (firmware DCLK check 190–220 MHz). Anything
-  outside that gives "No Support". 1600×1200 works at 52–64 Hz. 50 Hz, 1080p50/30/24 and 65 Hz+ do not.
+- **Stock firmware accepts a panel line rate of only about 82–101 kHz** (DCLK check 190–220 MHz), so 50 Hz,
+  1080p50/30/24 and 65 Hz+ give "No Support". **The panel itself is far more tolerant:** with the firmware's
+  190 MHz floor patched to 50 MHz (3 bytes) the board shows 1080p 23.976/24/30/50 and 720p50 cleanly.
   → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
 - **Panel-native 2048×1536 works from a Raspberry Pi 3** at 54.8 Hz / 180 MHz. 205 MHz (60 Hz) is
   unstable on the Pi 3. → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)

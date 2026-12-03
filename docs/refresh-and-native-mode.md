@@ -28,7 +28,10 @@ upper V-frequency check.
 
 The datasheet has no separate frame-rate row and no panel self-refresh. The firmware window (190–220 MHz) is
 wider than the panel's. 24/25/30 Hz would need roughly 2800–3500 lines or an ~85 MHz clock, far outside the
-spec. 50 Hz is also below it, yet 52 Hz worked in the tests below.
+spec on paper. In practice the panel is far more tolerant: with the firmware's clock floor lowered (below) it showed
+standard 1080p at 23.976, 24, 30 and 50 Hz and 720p50 cleanly, at pixel clocks down to ~85 MHz. What it does not
+take is a long vertical blank: native 2048×1536 at 180 MHz with 1692 total lines (50 Hz) works, 1762 lines (48 Hz)
+gives no picture, and with 2820 lines (30 Hz) the scaler itself reports No Signal.
 
 ## Measured (Raspberry Pi 3 → PCB800869, state read over DDC/CI)
 
@@ -51,8 +54,28 @@ Scaler state from the DDC/CI timing report and VCP D6 (`1` = displaying, `2` = s
 | **2048×1536 @ 54.8, 180 MHz (native, below)** | **84.6 / 54.8** | **84.6** | **OK, stable** |
 | 2048×1536 @ 60.4, 205 MHz (the EDID's native timing) | 93.3 / 60.4, then drifting | 93.3 | locks, but unstable on a Pi 3 |
 
-So 50 Hz video is out with standard timings. A 50 Hz input with a much taller vertical blank would raise the line
-rate into the window; this is untested.
+So with the stock firmware 50 Hz video is out with standard timings.
+
+## Lowering the firmware's clock floor
+
+The 190 MHz minimum at bank 7 `0xF072` is a plain constant (`MOV R7..R4, #0x0002E630`). Changing it to 50 000 kHz
+(flash `0x7F073 = 50`, `0x7F075 = C3`, `0x7F077 = 00`, sector `0x7F000`) removes the "No Support" for low line
+rates. The 220 MHz maximum stays. Board results after the patch (Raspberry Pi 3 source, test pattern on the panel):
+
+| input | measured H / V | panel |
+|---|---|---|
+| 1080p50 (CEA 31) | 56.3 kHz / 50.0 Hz | OK |
+| 720p50 (CEA 19) | 37.5 kHz / 50.0 Hz | OK |
+| 1080p30 (CEA 34) | 33.8 kHz / 30.0 Hz | OK |
+| 1080p24 (CEA 32) | 27.0 kHz / 24.0 Hz | OK |
+| 1080p23.976 (custom, 74.176 MHz) | 27.0 kHz / 24.0 Hz (0.1 Hz resolution) | OK |
+
+Below 23.0 Hz the separate resolution check (bank 2 `0xE69C`, compare with 230) still rejects the input. Modes above
+the window (e.g. 1280×1024@75, 120 kHz panel line rate) still exceed the 220 MHz maximum. Raising that would
+overclock the panel, so it was not tried.
+
+Tall vertical blank instead of a low clock (native 2048×1536, 180 MHz, stock or patched firmware): 50 Hz (1692 lines)
+OK, 48 Hz (1762 lines) no picture although the scaler reports active, 30 Hz (2820 lines) No Signal.
 
 ## Panel-native 2048×1536 from a Raspberry Pi 3
 

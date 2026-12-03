@@ -109,4 +109,5 @@ and actions 1/3 do `FF48 &= 0xC0`, `FFF2 |= 0x3F` (all PWM off, pins released). 
 See [refresh-and-native-mode.md](refresh-and-native-mode.md). In short, the build has no FRC / DDR code. The only
 FRC functions present are the three built whenever the hardware FRC type is set (`ScalerFRCEn`,
 `ScalerFRCInitial`, `ScalerFRCSetDDomainSourceSelect`). The D-clock check at 7:F056 rejects anything outside
-190–220 MHz.
+190–220 MHz. On this board the minimum was patched to 50 MHz (flash `0x7F073/75/77`, 2026-12-03), and 23.976–50 Hz
+inputs then display fine ([refresh-and-native-mode.md](refresh-and-native-mode.md)).
