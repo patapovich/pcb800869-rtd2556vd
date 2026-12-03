@@ -19,9 +19,10 @@
   digits, `15` ":", `1A` "A" … There is no "+".
 - Settings: `D9D2` bits 3–5 sharpness (0–4), `D9D4` bits 0–2 aspect, bit 3 DDC/CI, bit 4 DCR, `D9DA` volume,
   `D9FD` brightness, `D9E2` backlight sensor, `DAFF` bits 1–4 source scan type (0 fixed port, 1 auto), `D9D0` bits 0–3
-  language, `D9C9` bit 7 Messages (patched; `D9C9` is the first word of the OSD user data, saved with event message
-  `0x0D`).
-- Free space used by the patches: bank 1 `FF00–FFFB` and `25D7–263C` (its copy of the common area), bank 2
+  language, `D9C9` bit 7 Messages and bit 6 LED off (patched; `D9C9` is the first word of the OSD user data, saved with event
+  message `0x0D`).
+- Free space used by the patches: bank 1 `FF00–FFFB`, `25D7–263C` (its copy of the common area) and `7E03–7EF6` (the
+  dead language-list code), bank 7 `FF00–FF43`, bank 2
   `FF00–FF9E` and `FFC0–FFCE`, bank 8 `7000–7179`. XDATA `DDFE` (above the highest referenced byte `DDC7`) holds a
   flag.
 
@@ -49,6 +50,7 @@ All of them are in [../patches/PATCHES.md](../patches/PATCHES.md) with sources i
 | Brightness (Picture page and quick-adjust) | sets the backlight (software PWM); the digital picture brightness stays neutral ([backlight-adapter.md](backlight-adapter.md)) |
 | Keypad | new scan with debounce ([keypad.md](keypad.md)) |
 | Other: Messages Off / On | the Language row (state 0x39) became "Messages": OK toggles it (no language list; the menu stays in the current language). It gates the "HDMI" / "USB-C" input name, Power Saving, No Signal and No Cable messages, which were hidden for good before ([firmware.md](firmware.md)). Default Off; Reset sets Off |
+| Other: LED Off / On | new row (state `0x3A`, the unused language-list state; text `0x22` "DCR" → "LED") between Power to USB-C and Reset; Reset and Return move to Y11 / Y13 (six rows, as the vendor Picture page had). `D9C9` bit 6 set turns every LED request into state 0 in the bank 7 LED wrapper. The brightness adjust exit (1:DB8E) and three other vendor backlight-word writers no longer overwrite `D9C9`, which used to switch Messages off ([../patches/PATCHES.md](../patches/PATCHES.md)) |
 
 Every patch was checked by disassembling the result with Ghidra and, for new code, by running it in
 [`patches/emu8051.py`](../patches/emu8051.py) with the firmware calls stubbed. Flash writes went through

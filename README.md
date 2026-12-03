@@ -20,7 +20,8 @@ open anything, and one command restores the original firmware.
 - **Pixel-exact picture:** at Sharpness 0 a native input is shown pixel for pixel, without sharpening or blur.
 - **Aspect ratio Full or Auto.** Auto keeps the picture's proportions when the input timing allows it.
 - **Input selection that sticks:** plugging in a cable no longer switches inputs. Auto is there when you want it.
-- **A clean screen:** no "HDMI" or "No Signal" pop-ups. Other → Messages turns them back on.
+- **A clean screen:** no "HDMI" or "No Signal" pop-ups (Other → Messages turns them back on), and front LEDs
+  you can switch off (Other → LED).
 - **Reliable menu key**, and a **tidy menu** that opens even without a signal.
 - **EDID tuned for the panel:** a stable native timing.
 

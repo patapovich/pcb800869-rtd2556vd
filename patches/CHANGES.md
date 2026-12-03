@@ -75,10 +75,14 @@ details: [PATCHES.md](PATCHES.md).
 - Needs an adapter whose boost converter follows the backlight enable. **YKLZJB-V2: bridge R4.** Without it the
   backlight stays on as before. Background: [../docs/backlight-adapter.md](../docs/backlight-adapter.md).
 
-## messages: Messages Off / On (needs menu and backlight)
+## messages: Messages and LED settings (needs menu and backlight)
 
 - Other → **Messages** (in place of Language): On shows the input-name, Power Saving, No Signal and No Cable
   messages, Off hides them. Default Off; Reset sets Off. The menu language stays as it is.
+- Other → **LED**: Off keeps both front LEDs dark in every state (on, searching, power saving), and the change shows
+  at once. Default On; Reset sets On.
+- The Other page now has six rows: Messages, Aspect, Power to USB-C, LED, Reset, Return.
+- Fix: a brightness change in the menu no longer switches Messages off.
 
 ## Not changed
 

@@ -481,3 +481,37 @@ Cable messages. Listing: [messages_menu.lst](messages_menu.lst). The backlight c
 | `0x24032` | 2:4032 | `25 35 42 3b 49 35 3b 39` | `26 39 47 47 35 3b 39 47` |
 | `0x24F5F` | 2:4F5F | `1e 42 3b 40 3d 47 3c` | `28 3a 3a ff 28 42 01` |
 | `0x3FF20` | 3:FF20 | `c9 e4 f0 a3 ef f0` | `ca ef f0 00 00 00` |
+
+## Other page: LED Off / On, and Messages kept after brightness changes
+
+A new "LED" row between Power to USB-C and Reset; Reset and Return move down one row (the window has six rows, like
+the vendor Picture page). The row is OSD state `0x3A` (the unused language-list state) and uses text `0x22` (was
+"DCR", now "LED"). The setting is `D9C9` bit 6 (set = LEDs off); the bank 7 LED wrapper turns every LED request into
+state 0 (both LEDs off) while it is set. Sources: [led_setting_bank1.asm](led_setting_bank1.asm) (1:7E53, the
+dead rest of the language-list code), [led_setting_bank7.asm](led_setting_bank7.asm) (7:FF2F).
+
+Bug fix in the same change: leaving the brightness adjust (1:DB8E) wrote the old brightness word to `D9C9:D9CA`,
+which cleared the Messages bit after every brightness change in the menu. That writer and three other vendor
+backlight-word writers (1:4BC0, 1:5408, 1:DA12) now leave `D9C9` alone and write only `D9CA`.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x12B51` | 1:2B51 | `ce 07` | `7e ab` |
+| `0x14BC4` | 1:4BC4 | `f0` | `00` |
+| `0x1540C` | 1:540C | `f0` | `00` |
+| `0x16C03` | 1:6C03 | `41 5b 7d 14` | `7e 53 80 0f` |
+| `0x16C4A` | 1:6C4A | `09` | `0b` |
+| `0x16C56` | 1:6C56 | `0b` | `0d` |
+| `0x16C5C` | 1:6C5C | `14` | `81` |
+| `0x17E53` | 1:7E53 | `164 bytes` | `164 bytes of code (see sources)` |
+| `0x17F0F` | 1:7F0F | `0a` | `0c` |
+| `0x1C2A4` | 1:C2A4 | `35` | `3a` |
+| `0x1DA12` | 1:DA12 | `f0` | `00` |
+| `0x1DB92` | 1:DB92 | `f0` | `00` |
+| `0x1F5FE` | 1:F5FE | `3c` | `3a` |
+| `0x1F606` | 1:F606 | `06` | `08` |
+| `0x1F615` | 1:F615 | `0a` | `0c` |
+| `0x1F75E` | 1:F75E | `08` | `0a` |
+| `0x23570` | 2:3570 | `1d 1c 2b` | `25 1e 1d` |
+| `0x7FF26` | 7:FF26 | `b4 0e 00` | `02 ff 2f` |
+| `0x7FF2F` | 7:FF2F | `21 bytes` | `21 bytes of code (see sources)` |

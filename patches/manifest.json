@@ -1725,17 +1725,59 @@
    },
    {
     "offset": 524032,
-    "length": 47,
-    "sha256_old": "77b51f20da095151e2792a92435f304c817e2dd9b58c1d5cbf2fc3f784a4108f",
-    "new": "90ddfdeff090dc61e0f8a3e048f890ddfde0b80002800fb401028008b403028003b405027402b40e00500302df7e22"
+    "length": 39,
+    "sha256_old": "46e892aedd9d993e117317e4f92961cd2ff9cd0d1d95f9f96d29a02871aae263",
+    "new": "90ddfdeff090dc61e0f8a3e048f890ddfde0b80002800fb401028008b403028003b405027402b4"
+   },
+   {
+    "offset": 524072,
+    "length": 7,
+    "sha256_old": "adaac4b55ddb3a6ab09d09b3b1e43850b9e5ae838a9460152bf064e3ee61ae6a",
+    "new": "00500302df7e22"
    }
   ],
   "msgmenu": [
    {
+    "offset": 76625,
+    "length": 2,
+    "sha256_old": "39025e69002adffdf20b14716a15dad44260471636743281b852ae7e90f8ae39",
+    "new": "7eab"
+   },
+   {
+    "offset": 84932,
+    "length": 1,
+    "sha256_old": "fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef",
+    "new": "00"
+   },
+   {
+    "offset": 87052,
+    "length": 1,
+    "sha256_old": "fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef",
+    "new": "00"
+   },
+   {
+    "offset": 93187,
+    "length": 4,
+    "sha256_old": "8aed7847c86944384a6c01b89cb37a8bf271cd20dffb048176e3ef9180770ef7",
+    "new": "7e53800f"
+   },
+   {
+    "offset": 93258,
+    "length": 1,
+    "sha256_old": "2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9",
+    "new": "0b"
+   },
+   {
+    "offset": 93270,
+    "length": 1,
+    "sha256_old": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+    "new": "0d"
+   },
+   {
     "offset": 93275,
     "length": 5,
     "sha256_old": "0487a0dd5c5f5e271dd7c2aa1678db3dd118a51a81c4fa3955940ee0b73e97f7",
-    "new": "7e14026d35"
+    "new": "7e81026d35"
    },
    {
     "offset": 96715,
@@ -1763,15 +1805,87 @@
    },
    {
     "offset": 97807,
-    "length": 68,
-    "sha256_old": "209946a3ff176b3eb5d3e46333974606aa3b3d1c814f8a2428ad8465d0414554",
-    "new": "63740df022127e29e433ff1242b9a3eff07b017d2d7f030211a090d9c9e0332290dc61e07006a3e0700280eec322127e2950057f08025c2f22127e294003027a78027a75"
+    "length": 81,
+    "sha256_old": "442d687e77d083d02d598b36f8b9a7a0a8100737de00e8793636cb5f241a4176",
+    "new": "63740df022127e29e433ff1242b9a3eff07b017d2d7f030211a090d9c9e0332290dc61e07006a3e0700280eec322127e2950057f08025c2f22127e294003027a78027a7512433c1241617d147f0a12af39"
+   },
+   {
+    "offset": 97889,
+    "length": 7,
+    "sha256_old": "7ca91e914cee54cdd5f8007f54acbe95eb1fd5c6fc0058fea86e6efa34e18a7a",
+    "new": "43431241617d29"
+   },
+   {
+    "offset": 97897,
+    "length": 52,
+    "sha256_old": "832947020e36eab17da6bd401cd55159ad3dd571acdf92d37ea20102a271d370",
+    "new": "0a12af3912415b7d147f0c12af3912415b7d147f0e02af39127e1490d89c742212417d7f09126d6690d9c9e05440600474518002"
+   },
+   {
+    "offset": 97950,
+    "length": 89,
+    "sha256_old": "662107c467597f4322219fe15d5f826c119e77804bbbc39fd45c10eb7caa7f7a",
+    "new": "5212417a7b017d2d7f090211a090dc64e0600d14602214602e14600122027f2490d9c9e06440f0127e91c00012266bd00090dc63740df022124826743cf01248027b147d06800d1248267435f01248027b147d0a7f0b02117c"
+   },
+   {
+    "offset": 98063,
+    "length": 1,
+    "sha256_old": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "new": "0c"
+   },
+   {
+    "offset": 115364,
+    "length": 1,
+    "sha256_old": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+    "new": "3a"
+   },
+   {
+    "offset": 121362,
+    "length": 1,
+    "sha256_old": "fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef",
+    "new": "00"
+   },
+   {
+    "offset": 121746,
+    "length": 1,
+    "sha256_old": "fde502858306c235a3121e42326b53228b7ef4690eeed92a2b2eafe73c03a3ef",
+    "new": "00"
+   },
+   {
+    "offset": 128510,
+    "length": 1,
+    "sha256_old": "dabd3aff769f07eb2965401eb029974ebba3407afd02b26ddb564ea5f8efae72",
+    "new": "3a"
+   },
+   {
+    "offset": 128518,
+    "length": 1,
+    "sha256_old": "67586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf6",
+    "new": "08"
+   },
+   {
+    "offset": 128533,
+    "length": 1,
+    "sha256_old": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "new": "0c"
+   },
+   {
+    "offset": 128862,
+    "length": 1,
+    "sha256_old": "beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829a",
+    "new": "0a"
    },
    {
     "offset": 131043,
     "length": 2,
     "sha256_old": "b2ab54fd83e5770a4f755bd8d556a8b0815ad072db3cd9bae4a86827b995edee",
     "new": "7e48"
+   },
+   {
+    "offset": 144752,
+    "length": 3,
+    "sha256_old": "2274353d3987b930b261f5d03aa6dce88a3dda1064e6200d22bd3cc0baab43b0",
+    "new": "251e1d"
    },
    {
     "offset": 147506,
@@ -1796,6 +1910,24 @@
     "length": 3,
     "sha256_old": "0155fcda5b18ceb16ced8d2e9171521d5556fc3c20c660f5e45955fe87db76af",
     "new": "000000"
+   },
+   {
+    "offset": 524070,
+    "length": 1,
+    "sha256_old": "27952171c7fcdf0ddc765ab4f4e1c537cb29e5e533d57b3456257ee785c81711",
+    "new": "02"
+   },
+   {
+    "offset": 524072,
+    "length": 1,
+    "sha256_old": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+    "new": "2f"
+   },
+   {
+    "offset": 524079,
+    "length": 21,
+    "sha256_old": "be32a73016f6f55b580adcc7041010de62e3826440e837554869647d66ad1727",
+    "new": "f890d9c9e0544060027800e8b40e00500302df7e22"
    }
   ],
   "refresh": [
@@ -2295,8 +2427,8 @@
     "backlight"
    ],
    "default": true,
-   "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages. Default Off."
+   "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "d3c7c75524692ae64466e811bce21fee707e5a46df1d90db9d2a3fe29fffa216"
+ "all_features_sha256": "b7e748bea7e5a966ad1b5d8f0be27190383a22b1f28a1fc524b1b90dbd9b169e"
 }

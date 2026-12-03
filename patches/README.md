@@ -25,6 +25,7 @@ included: make your own backup and work from it.
 | [input_icon.asm](input_icon.asm) | 1:2686, from 1:D4CE | Input page icon on Auto when auto scan is on |
 | [menu_fastopen_v4.asm](menu_fastopen_v4.asm) | 1:26AE, from 1:A07A | menu opens at once while searching, without signal, or in fake power saving |
 | [messages_menu.lst](messages_menu.lst) (listing) | 1:7E03, hooks 1:6C5A, 1:79E7, 1:79CB, 1:FFE2 | Other → Messages Off/On for the input-name / no-signal messages |
+| [led_setting_bank1.asm](led_setting_bank1.asm), [led_setting_bank7.asm](led_setting_bank7.asm) | 1:7E53 (state 0x3A, hooks 1:6C02, 1:6C5A), 7:FF2F from 7:FF26 | Other → LED Off/On; brightness changes keep the Messages bit |
 | [backlight_pwm.lst](backlight_pwm.lst) (listing) | ISR in all banks, 25D7 in banks 2/3/7, 3:FF00, 8:7180, 8:7200, 1:FFC0 | software PWM on the backlight enable, brightness = backlight, coalesced saves ([../docs/backlight-adapter.md](../docs/backlight-adapter.md)) |
 
 Writing: build the 4 KB sector from your own current flash content, then
