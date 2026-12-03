@@ -71,7 +71,13 @@ Names come from Realtek SDK symbols (matched against reference builds) or from b
 |---|---|---|
 | `D9D4` | 0–2 | aspect ratio: 0 = full (stretch), 1 = 16:9, 2 = 4:3, 3 = 5:4 (4–7 act as full) |
 | `D9D4` | 3 | DDC/CI enable (debug slave 0x35 only when off) |
-| `D9E2` | – | "Backlight sensor" (PWM0 from the ADC every loop) |
+| `D9D4` | 4 | DCR: backlight PWM modulated by picture content (patched: always off) |
+| `D9D2` | 3–5 | sharpness 0–4 (2 = identity 1:1 table after the patch) |
+| `D9E2` | – | "Backlight sensor" (PWM0 from the ADC every loop); patched: unused, keypad debounce counter |
+| `DAFF` | 1–4 | source scan type: 0 fixed port, 1 auto |
+
+The OSD state machine, text table, font and all menu changes are in [osd-menu.md](osd-menu.md); every flashed
+change is listed in [../patches/PATCHES.md](../patches/PATCHES.md).
 
 Aspect ratio: `UserInterfaceGetAspectRatio` maps 1/2/3 to 16:9, 4:3 and 5:4, and `GetAspectRatioType` returns FIXED
 for 1–3, otherwise FULL. There is no "original / 1:1" mode (`_ASPECT_ORIGINAL_MODE_SUPPORT` off). The OSD handlers

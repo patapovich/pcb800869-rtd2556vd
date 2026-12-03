@@ -1,0 +1,50 @@
+# OSD menu
+
+## How the vendor menu works (board build)
+
+- OSD state: XDATA `DC61:DC62` (16-bit). State 0 = no menu. Handlers: 143-entry table of generic pointers at 1:2AA2
+  (`FF hi lo`), dispatched from 1:74E6 with the key message in `DC64` (0 menu/enter, 1, 2, 3 exit, 8 none).
+- Transitions use one pattern: `LCALL 4826` (DPTR = `DC62`), `MOV A,#state`, `MOVX`, `LCALL 4802` (highlight
+  window column), `MOV R3,#0x14`, `MOV R5,#row`, `MOV R7,#0x0B`, `LJMP 117C` (post the highlight event). The
+  main-menu highlight uses event `0x0A` with `R5` = row.
+- Text: `D89C` = text index, `D89D` = colour (`0x10` normal, `0xE0` grey, `0x90` disabled), `D89E` = language;
+  helpers 1:417D / 1:4560 / 1:4181 fill them and 1:11A0 (bank 2 2:879C) draws. **The text lookup is a jump table at
+  2:8126 (indices 0x00–0x6D)**, not the generic pointer table at 2:5641. Selected indices: `00` Picture, `02` Color,
+  `04` Input, `05` Audio, `06` Other, `0A` Brightness, `0B` Contrast, `0C` Sharpness, `17` Temperature, `18` Eco,
+  `1C` Hue, `1D` Saturation, `1F` Aspect, `22` DCR, `2C` Auto Select, `51` Off, `52` On, `5B` Full, `5C` 16:9,
+  `61` Backlight Sensor, `62` Exit, `63` Return, `67` TypeC, `68` HDMI. Each text holds 12 language copies
+  separated by `FF`.
+- Font: 74 glyphs at 6:26E1, 27 bytes each, in the order of the SDK font table: `01` space, `08` "-", `0B`–`14`
+  digits, `15` ":", `1A` "A" … There is no "+".
+- Settings: `D9D2` bits 3–5 sharpness (0–4), `D9D4` bits 0–2 aspect, bit 3 DDC/CI, bit 4 DCR, `D9DA` volume,
+  `D9FD` brightness, `D9E2` backlight sensor, `DAFF` bits 1–4 source scan type (0 fixed port, 1 auto).
+- Free space used by the patches: bank 1 `FF00–FFFB` and `25D7–263C` (its copy of the common area), bank 2
+  `FF00–FF9E` and `FFC0–FFCE`, bank 8 `7000–7179`. XDATA `DDFE` (above the highest referenced byte `DDC7`) holds a
+  flag.
+
+Mode states (`SysModeGetModeState`, via C:0F4E): 3 active, 4 no support, 5 no signal, 6 power saving.
+`SysPowerGetPowerStatus` (C:0342): 2 normal, 3 saving. "No signal" with the cable connected ends in **fake** power
+saving (mode 6, power status normal); an unplugged cable gives real power saving.
+
+## Changes
+
+All of them are in [../patches/PATCHES.md](../patches/PATCHES.md) with sources in [../patches](../patches).
+
+| change | how |
+|---|---|
+| Main menu: Picture, Color, Other, Input, Exit | Audio label and icon skipped, later rows moved up, main-menu highlight rows of Other / Input / Exit moved, Color ↔ Other linked directly |
+| Picture: Brightness, Contrast, Sharpness, Return | Eco and DCR rows removed; Sharpness and Return moved up (labels, value positions, row frames, arrows, navigation, adjust highlight) |
+| DCR forced off | the OSD state 0 handler clears `D9D4` bit 4 on every pass; DCR is the vendor's backlight-PWM modulation by picture content |
+| Color: Temperature, Hue, Saturation, Return | Backlight Sensor row removed, Return moved up; the sensor's ADC→PWM loop (1:FE49) never runs |
+| Other: Aspect selectable | navigation stops on the row, normal colours, value list shows Full and Auto ([aspect-ratio.md](aspect-ratio.md)) |
+| Input: TypeC, HDMI, Auto, Return | the vendor's hidden Auto Select row (state 0x25) shown with a short "Auto" label; HDMI / TypeC are fixed ports again: the no-signal / no-cable events no longer switch the source to auto scan (with the cable unplugged the stock firmware jumped to the empty Type-C input and stayed there) |
+| Sharpness shown as -2 … 2 | five new texts (indices 0x6E–0x72) through a lookup extension at 2:8115; level 2 (shown 0) uses an identity 1:1 table: pixel-exact at native resolution ([refresh-and-native-mode.md](refresh-and-native-mode.md)) |
+| Menu key without a picture | modes 4/5 open the menu; real power saving: the press wakes the display and sets a flag, the menu opens as soon as the mode settles; fake power saving: backlight on and open at once; an open menu postpones the power-saving timers (events 6/7) |
+| Rocker "+" with the menu closed | opens the brightness quick-adjust instead of volume |
+| Keypad | new scan with debounce ([keypad.md](keypad.md)) |
+| Messages | "HDMI" input name, Power Saving, No Signal and No Cable messages hidden ([firmware.md](firmware.md)) |
+
+Every patch was checked by disassembling the result with Ghidra and, for new code, by running it in
+[`patches/emu8051.py`](../patches/emu8051.py) with the firmware calls stubbed. Flash writes went through
+[`tools/rtd_isp_write.py`](../tools/rtd_isp_write.py), which refuses unless the sector equals the expected
+original and verifies afterwards.

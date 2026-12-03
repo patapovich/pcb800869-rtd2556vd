@@ -20,7 +20,7 @@ these bytes does not break boot. Both are in the 4 KB sector `0x25000–0x25FFF`
 - **Range limits:** V 56–86 Hz, H 30–113 kHz, 300 MHz.
 - **Established timings:** 720×400@70, 640×480@60/75, 800×600@60/75, 1024×768@60/75, 1280×1024@75.
 - **Standard timings:** 2048×1536@60, 1920×1200@60, 1152×864@75, 1600×1200@60, 1280×1024@60, 1200×960@60.
-- **CTA-861 extension:** 1080p60/50/24/25/30, 1080i60/50, 720p60/50, 576p, 480p, 480i/576i; LPCM audio; HDMI VSDB
+- **CTA-861 extension:** 1080p60/50/24/25/30, 1080i60/50, 720p60/50, 576p, 480p, 480i/576i; LPCM audio (removed, see below); HDMI VSDB
   with 305 MHz max TMDS.
 - **Physical size: 60×34 cm.** That is a 16:9 value; the real panel is 19.7×14.8 cm (4:3).
 
@@ -41,6 +41,14 @@ Several of these timings fall outside what the scaler accepts (see
 The Laser Bear EDID is not "wider"; it just omits the range descriptor. The Laser Bear board has DDR1 and FRC code,
 but users report that it frame-syncs like this board: FreeSync 40–60 Hz, not 70–75 Hz, and 1–2 ms input lag, which
 rules out a buffered fixed-rate panel. Its advantage is a firmware that accepts that range (and VRR).
+
+## Audio removed (flashed)
+
+This board drives a panel without speakers, so both EDIDs (HDMI and TYPEC) were changed to declare no audio: the CTA
+Audio Data Block (LPCM) and Speaker Allocation block were removed, the "basic audio" flag cleared (CTA flags
+`F1` → `B1`), the DTDs moved up and the checksum recomputed. The HDMI VSDB (max TMDS 305 MHz) stays: without it a
+source treats the sink as DVI, and the Raspberry Pi then limits the pixel clock to 165 MHz, which rules out the native
+180 MHz mode. Sources now send no audio. The EDID read back from the bus (0x50) matched the new EDID byte for byte.
 
 ## Patch generator
 

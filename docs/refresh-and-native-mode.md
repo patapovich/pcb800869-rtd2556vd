@@ -161,3 +161,14 @@ with no moire, so the image is truly 1:1.
 ssh, then removes the block again on request. `hz_scan.sh` loops over modes and reads the scaler state with
 `tools/ddc_status.py` 5 s and 20 s after each boot, so the panel does not need to be watched. Back up
 `config.txt` before you start.
+
+## Sharpness at native resolution
+
+At 1:1 (no scaling) only the horizontal scaler runs (`P0_32` = `01`, scale factors `0FFFFF`), with a 1:1 coefficient
+table chosen by the Sharpness setting. The five stock tables (SDK levels 0, 2, 4, 6, 8) are 3-tap kernels
+`[12 %, 75 %, 12 %]`, `[8, 85, 8]`, `[2, 96, 2]`, `[−4, 108, −4]`, `[−9, 118, −9]`; none is pixel-exact. The middle one
+(flash `0x72A70`, 128 bytes) was replaced by the identity `[0, 1024, 0]`, so Sharpness 0 (the menu now shows −2 … 2)
+gives pixel-exact output; checked with 1-px gratings, single-pixel lines and a checkerboard.
+
+For letterbox and pillarbox limits see [aspect-ratio.md](aspect-ratio.md).
+

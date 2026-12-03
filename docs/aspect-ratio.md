@@ -1,0 +1,60 @@
+# Aspect ratio without a frame buffer
+
+## The limit: letterbox needs input lines
+
+The RTD2556VD has no frame buffer ([hardware.md](hardware.md)), so the display is frame-locked to the input through
+a few line buffers. While the picture area is being output, the scaler must consume input lines at the rate they
+arrive. The output line rate is therefore fixed by the vertical scale factor, and the display total per frame is
+
+```
+DVtotal = input Vtotal × output picture height / input picture height
+```
+
+This is the check the firmware makes before it accepts a timing in line-buffer frame-sync mode (in the Realtek SDK:
+`ScalerMDomainFSLineBufferDclkDvtotalCheck`, which fails when `DVtotal` is below `_PANEL_DV_TOTAL_MIN` plus a margin
+or above the maximum). The panel needs 1536 active lines plus a few blank lines per frame; the native timing with
+1545 lines passes.
+
+| case (2048×1536 panel) | picture height | DVtotal | result |
+|---|---|---|---|
+| 1080p60 CEA (Vtotal 1125), full screen | 1536 | 1600 | OK |
+| 1080p60 CEA, 16:9 letterbox | 1152 | 1200 | fails: firmware falls back to free run, no picture |
+| 1080p60 with Vtotal 1500 (198 MHz), 16:9 letterbox | 1152 | 1600 | OK, measured: picture rows 198..1350 |
+| 1080p60 with Vtotal 1500, full screen | 1536 | 2133 | fails (DCLK about 282 MHz): "No Support" |
+| 1280×1024, 5:4 pillarbox | 1536 | unchanged | OK, measured: picture columns 112..2032 |
+
+So black bars at the top and bottom are only possible when the source sends a long vertical blank: the bars are
+output while the input is in its blank. Bars at the sides (pillarbox) always work, because they do not change the
+line count. Raspberry Pi test timing for the letterbox case:
+
+```
+hdmi_group=2
+hdmi_mode=87
+hdmi_timings=1920 0 88 44 148 1080 0 3 5 412 0 0 0 60 0 198000000 3
+```
+
+## Stock firmware
+
+The vendor hid the Aspect row (state 0x36) in the "Other" page: grey colour and skipped by the navigation. The
+setting is XDATA `D9D4` bits 0–2 (0 full, 1 16:9, 2 4:3, 3 5:4, 4 "1:1" which acts as full because the original
+mode is not compiled in). `UserInterfaceGetAspectRatioType` is at 7:FC32, `UserInterfaceGetAspectRatio` at 7:EB55,
+`UserCommonAdjustAspectRatio` at 5:C1AB; the output window is `g_stMDomainOutputData` at XDATA `DA27` (HStart
+`DA29`, HWidth `DA2B`, VStart `DA33`, VHeight `DA35`) and the input timing at `DA11` (HWidth `DA15`, VTotal `DA1D`,
+VHeight `DA21`) in this build.
+
+## Patched firmware: Full / Auto
+
+The Aspect row is selectable and offers two values ([osd-menu.md](osd-menu.md)):
+
+- **Auto** (value 1, the former 16:9 slot; its text was changed to "Auto"): keeps the input picture aspect. Narrower
+  than 4:3 → pillarbox; wider than 4:3 → letterbox only if `(input Vtotal << 11) / input HWidth ≥ 1553` (the
+  frame-sync DV total after letterbox), otherwise full screen. SD (≤ 576 lines) and interlaced fields stay full.
+- **Full** (value 0): stretch, but an input wider than 4:3 that can be letterboxed is letterboxed, because such an
+  input has so many lines that stretching would exceed the limits and end in "No Support" with no way back into
+  the menu.
+
+The routine is [`patches/auto_aspect.asm`](../patches/auto_aspect.asm) (378 bytes in free bank 8 space,
+reached from 7:FC32 through the bank-8 call stub). It edits the output window like the SDK's FIXED path and returns
+FULL, so `UserCommonAdjustAspectRatio` changes nothing more. It was run in an 8051 emulator
+([`patches/emu8051.py`](../patches/emu8051.py)) on the cases above before flashing; the results matched the
+windows the stock firmware programs for its own 16:9 and 5:4 modes.

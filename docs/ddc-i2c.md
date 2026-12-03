@@ -81,3 +81,24 @@ sub-command `0x3A [addr_lo, addr_hi]` (read XDATA) and `0x3B [addr_lo, addr_hi, 
 others. With DDC/CI on (always, on this board) 0x35 does not answer. In a short window after power-on it ACKs but
 does not service commands, and reads during that window can hang the bus until the converter is power-cycled.
 `tools/rtd_dbg.py` is kept for boards where the OSD can turn DDC/CI off.
+
+### Turning the debug port on temporarily (this board)
+
+This board's OSD has no DDC/CI option, so live XDATA access needs two temporary one-sector patches:
+
+| patch | flash | change |
+|---|---|---|
+| debug address | `0x7D8B1` | `EF` → `E4` (`ScalerMcuDdcciSwitchPort` stores mode 0: slave 0x35) |
+| debug interrupt | `0x7FDCF` | `12 E7 82` → `7F 00 00` (the EXINT1 wrapper picks the handler from the OSD DDC/CI bit `D9D4.3`; force the debug handler) |
+
+With both in place `0x3A`/`0x3B` work, `0x80 01` / `0x80 00` halts and resumes the MCU, and DDC/CI is gone until the
+patches are removed. **Remove them in the reverse order: the interrupt first (`0x7FDCF`), then the address
+(`0x7D8B1`).** The other order leaves the debug handler on the DDC/CI address; it then holds the DDC bus (every
+transfer times out, `errno 110`) until the converter is power-cycled. Do not run anything on the bus while a
+sector is being written. Reads without halting the MCU return the previous command's result; halt first.
+
+### ISP and DDC answer only on the active input
+
+The MCU's DDC slaves (0x4A ISP, 0x37 DDC/CI, 0x35 debug) are routed to the DDC lines of the selected input only.
+When the firmware has switched to the Type-C input, every transfer on the HDMI DDC bus fails (`errno 5`) until
+HDMI is selected again from the OSD.

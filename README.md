@@ -28,8 +28,17 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
 - **The "HDMI" input-name message is hidden** with a one-byte patch (flash `0x179EF`), written over DDC ISP
   with the flash's block protection handled. → [docs/firmware.md](docs/firmware.md),
   [docs/ddc-i2c.md](docs/ddc-i2c.md)
-- **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares.
-  → [docs/edid.md](docs/edid.md)
+- **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares. Audio was
+  removed from both EDIDs. → [docs/edid.md](docs/edid.md)
+- **No frame buffer means no letterbox for standard timings**: bars at the top and bottom need a long input vertical
+  blank (e.g. 1080p with 1500 lines); side bars always work. A patched **Aspect Full / Auto** setting picks what
+  fits. → [docs/aspect-ratio.md](docs/aspect-ratio.md)
+- **OSD menu reworked**: unused rows and the Audio page removed, hidden Aspect and Auto Select rows enabled,
+  Sharpness shown as −2 … 2 with a pixel-exact 0, the menu works without a picture, DCR forced off.
+  → [docs/osd-menu.md](docs/osd-menu.md)
+- **Keypad**: the vendor's two-sample, 1 ms "debounce" let release ramps through other ADC windows act as Exit or the
+  opposite direction. Rewritten scan with measured windows and 40/80 ms debounce. → [docs/keypad.md](docs/keypad.md)
+- **All flashed changes**, with 8051 sources, a small assembler and an emulator. → [patches/](patches/README.md)
 
 ## Tools
 

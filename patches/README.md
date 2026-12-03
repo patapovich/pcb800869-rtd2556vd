@@ -1,0 +1,22 @@
+# Firmware patches
+
+Sources and a byte list of the changes made to this board's firmware. **The addresses are for this board build**
+(dumped 2026-12-03); other PCB800869 builds differ ([../docs/firmware.md](../docs/firmware.md)). No firmware image is
+included: make your own backup and work from it.
+
+- [PATCHES.md](PATCHES.md): every change, in the order written, as flash offset, old and new bytes
+- [asm8051.py](asm8051.py): minimal two-pass 8051 assembler for the instructions these patches use
+- [emu8051.py](emu8051.py): minimal 8051 emulator used to test the new code with the firmware calls stubbed
+
+| source | location | purpose |
+|---|---|---|
+| [auto_aspect.asm](auto_aspect.asm) | 8:7000, from 7:FC32 | Aspect Full / Auto ([../docs/aspect-ratio.md](../docs/aspect-ratio.md)) |
+| [keyscan.asm](keyscan.asm), [keyscan_threshold.asm](keyscan_threshold.asm) | 2:FF00, 2:FF90, from 2:E4F6 | keypad scan and debounce ([../docs/keypad.md](../docs/keypad.md)) |
+| [menu_nosignal.asm](menu_nosignal.asm) | 1:FF00 (tail at 1:FFD9) | menu key and power saving ([../docs/osd-menu.md](../docs/osd-menu.md)) |
+| [menu_fastopen.asm](menu_fastopen.asm) | 1:25D7, from 1:A07A | open the menu when the mode settles; DCR off |
+| [input_auto.asm](input_auto.asm) | 1:FF4E | Input page Auto row and draw |
+| [sharpness_text_bank1.asm](sharpness_text_bank1.asm), [sharpness_text_bank2.asm](sharpness_text_bank2.asm) | 1:2601, 2:FF70 | Sharpness -2 … 2 |
+
+Writing: build the 4 KB sector from your own current flash content, then
+`tools/rtd_isp_write.py patch SECTOR new.bin orig.bin` (it refuses if the flash differs from `orig.bin`, verifies,
+and restores the original on a verify failure). Write new code blocks before the hooks that jump to them.
