@@ -28,7 +28,8 @@ for flash access and comes back at the end.
 
 ## Steps
 
-All commands run from the repository root. Replace `2` with your bus number.
+All commands run from the repository root, as root or as a member of the `i2c` group. Replace `2` with your bus
+number.
 
 1. **Back up the whole flash, twice, and compare.** About 2.5 minutes per read.
 
@@ -52,7 +53,8 @@ All commands run from the repository root. Replace `2` with your bus number.
    python3 tools/rtd_patcher.py build backup1.bin out
    ```
 
-   Or leave some out, e.g. if you use the board's audio output: `--exclude audio`. A feature that others need is
+   Or leave some out: to keep the board's audio output, for example, `--exclude audio,edid` (`edid` also removes audio
+   from the EDID). A feature that others need is
    added automatically (`messages` needs `menu` and `backlight`, `menu` needs `sharpness`). Only the full set was
    tested on hardware. The output is `out/patched.bin` (the patched first 576 KB of the flash),
    `out/sectors/` (one pair of 4 KB files per changed sector) and `out/README.txt`.
