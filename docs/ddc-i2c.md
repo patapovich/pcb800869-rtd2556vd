@@ -26,10 +26,13 @@ V sync positive. This shows what the scaler sees even when the panel shows nothi
 1A 20 30 52 60 62 6C 6E 70 87 CA CC D6. There is **no 0x86 (display scaling)**, so the aspect ratio can only be set
 from the OSD.
 
-- **VCP 0x10 (brightness):** the percent value goes through `PercentToRealValue` with min 0x1E, center 0x8E and max
-  0xFF, then to `FF4A = 255 − value` (PWM0). So `setvcp 10 0` gives about 12 % PWM, not off. The min byte is at
-  flash `0x856CD` in this board's build (vendor file: `0x7DDAE`). Note that the OSD option "Backlight sensor"
-  rewrites PWM0 from the light-sensor ADC (`FF09`) on every loop and overrides VCP 0x10 while it is on.
+- **VCP 0x10 (brightness):** vendor firmware: the percent value goes through `PercentToRealValue` with min 0x1E,
+  center 0x8E and max 0xFF, then to `FF4A = 255 − value` (PWM0), which reaches no pin on this board. Patched: set
+  writes the OSD Brightness value and the backlight follows on a perceptual curve (0 % = duty 13/255); get returns
+  the same percent ([backlight-adapter.md](backlight-adapter.md)). The vendor min byte is at
+  flash `0x856CD` in this board's build (vendor file: `0x7DDAE`). In the vendor firmware the OSD option "Backlight
+  sensor" rewrites PWM0 from the light-sensor ADC (`FF09`) on every loop and overrides VCP 0x10 while it is on (the
+  option is removed here).
 - **VCP 0xD6 (power mode):** Get returns 1 while displaying and 2 in standby / No Support. Set 1 → power on,
   4 → power saving, 5 → off.
 

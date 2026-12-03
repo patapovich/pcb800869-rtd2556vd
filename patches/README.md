@@ -7,6 +7,7 @@ included: make your own backup and work from it.
 - [PATCHES.md](PATCHES.md): every change, in the order written, as flash offset, old and new bytes
 - [asm8051.py](asm8051.py): minimal two-pass 8051 assembler for the instructions these patches use
 - [emu8051.py](emu8051.py): minimal 8051 emulator used to test the new code with the firmware calls stubbed
+- [dis8051.py](dis8051.py): compact 8051 disassembler (full opcode table) used to check the written bytes
 
 | source | location | purpose |
 |---|---|---|
@@ -20,6 +21,7 @@ included: make your own backup and work from it.
 | [input_fixed.asm](input_fixed.asm) | 1:2671, from 1:BDB2 | a fixed input (HDMI / USB-C) is no longer switched by cable events ([../docs/usb-c.md](../docs/usb-c.md)) |
 | [input_icon.asm](input_icon.asm) | 1:2686, from 1:D4CE | Input page icon on Auto when auto scan is on |
 | [menu_fastopen_v4.asm](menu_fastopen_v4.asm) | 1:26AE, from 1:A07A | menu opens at once while searching, without signal, or in fake power saving |
+| [backlight_pwm.lst](backlight_pwm.lst) (listing) | ISR in all banks, 25D7 in banks 2/3/7, 3:FF00, 8:7180, 8:7200, 1:FFC0 | software PWM on the backlight enable, brightness = backlight, coalesced saves ([../docs/backlight-adapter.md](../docs/backlight-adapter.md)) |
 
 Writing: build the 4 KB sector from your own current flash content, then
 `tools/rtd_isp_write.py patch SECTOR new.bin orig.bin` (it refuses if the flash differs from `orig.bin`, verifies,

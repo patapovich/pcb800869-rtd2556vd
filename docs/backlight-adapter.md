@@ -1,38 +1,107 @@
-# Backlight: the YKLZJB-V2 adapter
+# Backlight: the YKLZJB-V2 adapter and firmware dimming
 
-## Problem
+## Summary
 
-On "no signal" the PCB800869 goes to power saving (red LED), but the panel backlight stays lit.
+- As fitted, the adapter's boost converter takes its enable from a net that sits at 5 V all the time, so the
+  backlight stays lit in power saving. **Bridging R4** makes it follow the board's backlight enable (BL_EN).
+- No scaler pin carries a PWM signal to the adapter on this board build, so the firmware brightness never changed
+  the backlight. **Dimming is now done in firmware**: Timer1 switches BL_EN as a software PWM (about 341 Hz).
+- The OSD Brightness row, the "+" quick adjust and DDC/CI VCP 0x10 all set the backlight, on a perceptually even
+  curve. The digital (picture) brightness stays neutral.
 
-## What the converter does
-
-The board firmware does switch the backlight off: `UserCommonInterfacePanelPowerAction` (board build bank 2
-`0xD09E`) drives `FE23` (pin 79, active-low BL_EN) high, and `ScalerMcuPwmControl` (bank 0 `0x6F1F`) disables PWM0
-and releases the PWM pins (`FF48 &= 0xC0`, `FFF2 |= 0x3F`). The vendor configuration keeps PWM0 off in power save
-and power down (`_PWM0_PSAV_EN` / `_PWM0_PDOW_EN` off).
-
-## What the adapter does: nothing with either signal
-
-Tested on the running converter:
-
-- Power saving (BL_EN off, PWM released): the backlight stays on.
-- DDC/CI `setvcp 10 0` with the OSD "Backlight sensor" off: the value sticks (Get VCP returns 0, firmware PWM
-  30/255), and the brightness does not change at all.
-- With "Backlight sensor" on, the firmware rewrites PWM0 from the light-sensor ADC every loop, which explains
-  earlier contradictory tests.
-
-So the YKLZJB-V2 boost converter ignores both the scaler's BL_EN and its PWM. Its enable input is evidently
-strapped on. No firmware patch on the converter can turn the backlight off.
-
-## Proposed hardware mod (not done yet)
+## The adapter circuit (measured)
 
 ![YKLZJB-V2 test points](images/yklzjb-v2-test-points.jpg)
 
-1. Use continuity measurements to find which boost-IC pin is EN and how it is strapped. R5 (0 Ω) looks like the EN
-   strap; R4 is unpopulated.
-2. Remove the strap. Drive EN from a Raspberry Pi GPIO (e.g. GPIO17) through 1 kΩ, with 100 kΩ from EN to GND so
-   the backlight is off while the Pi boots. Connect the grounds.
-3. On the Pi, set the pin to output high at boot (`gpio=17=op,dh`) and switch it with the kiosk's display on/off
-   commands.
+Boost IC (SOT-23-6, marked "HYHWC"): pin 1 SW, 2 GND, 3 FB (R3 3.3 Ω), 4 EN, 5 output/OVP, 6 VIN (5 V).
+R5 (0 Ω) is in the output line; R6 is empty and sits across the output (leave it open).
 
-Measure the EN voltage and the IC pinout before wiring anything: the adapter runs the boost from the panel supply.
+| net | joins | level |
+|---|---|---|
+| A | connector BL_EN, R1 top pad, R4 top pad | 3.3 V with picture, 0.18 V in power saving |
+| B | a connector pin with a 10 kΩ pull-up to 5 V on the converter board, R2 top pad, R4 bottom pad | 5 V always |
+| C | R2 bottom pad, the "PWM" test pad, boost pin 4 (EN) | follows B through R2 (1 kΩ) |
+
+R1 (1 kΩ) passes BL_EN on to a pin of the panel-side connector. R4 is an empty footprint between nets A and B.
+With the factory fit, EN is fed from net B only, so the backlight is always on. (An earlier guess in this repo, an
+EN strap at R5/R6, was wrong: R5/R6 are in the boost output.) The adapter has no parts on the back.
+
+### The mod
+
+Bridge R4 with solder and keep R2 in place. EN then follows BL_EN: the backlight is off in power saving and on with
+a picture. On this unit R1 had a cold joint (open); it was re-soldered.
+
+## Why the firmware's PWM does nothing
+
+- The pin-share table (written at bank 5 `0xCADE` into XDATA `0x1000–0x1041`) sets no pin to a PWM function.
+  PWM0 can only leave on pin 45 (the LED pin here) or pin 80 (a plain GPIO in this build).
+- Toggling pins 80 and 81 while the MCU was held in ISP mode did not move net B. The same method on BL_EN (pin 79)
+  moved net A as expected.
+- Pin 79's alternative functions do not include a PWM. TCON1 on pin 79 left the pin static. The scaler test bus
+  does reach pin 79 (TEST4B_OUT0 with `TEST_MODE 0x0A`, `TESTOUT_SEL0 0x5B` gave a 60 Hz DVS signal on a meter),
+  but an automated sweep of `TEST_MODE 0x00–0x1F × TESTOUT_SEL0 0x00–0xFF` found no signal that follows the PWM0
+  duty ([../tools/testbus_sweep.py](../tools/testbus_sweep.py)).
+
+## Software PWM on BL_EN
+
+The boost converter dims cleanly with PWM on EN: bit-banging BL_EN from the Pi over DDC ISP at 100 and 300 Hz
+([../tools/bl_en_bitbang.py](../tools/bl_en_bitbang.py)) gave the expected steps.
+
+The firmware sets Timer1 to mode 1 but never starts it. The patch uses it:
+
+- **Interrupt:** toggles BL_EN (`FE23`, pin 79, active low) and loads `TL1/TH1` with the ON or OFF time for the
+  phase that starts. The ON/OFF reloads are computed when the duty changes, not in the interrupt. The timer counts
+  at 7.309 MHz (87.7 MHz MCU clock / 12; Timer2's 1 ms tick is 7309 counts). Period = 255 × K counts, K = 84,
+  about 341 Hz.
+- **Where it lives:** the code area 0x0000–0x26E0 is repeated in every one of the nine banks, and an interrupt
+  runs in whatever bank is active, so the interrupt code must be in all nine. It uses the unused Timer1 stub
+  (0x00C7), the free bytes between the vectors and padding at 0x1EF2. The library (start, stop, reload
+  calculation) is at 0x25D7 in banks 2, 3 and 7, the banks that call it.
+- **Hooks:** the backlight on/off writes in `PanelPowerAction` (2:D0E4, 2:D13D, 2:D15B, 2:D17A) and the power-off
+  path 7:D795 now call the library, and the PWM0 duty writer (3:F7D8) feeds it.
+- **Storage:** duty/divider registers of the unused, unrouted PWM1–PWM5 (`FF40`, `FF4B`, `FF4D/FF4E`,
+  `FF50/FF51`), checked to read back what was written. `FF4F` and `FF52` do not.
+
+Things that broke on the way:
+
+- **Reading `FExx` returns the pin level, not the written value.** BL_EN is open-drain into a transistor base;
+  released, it sits near 0.7 V and reads 0. An interrupt that toggled by read-modify-write kept writing 1 (light
+  off). The phase is kept in `FF4B` instead.
+- **The Timer1 interrupt must clear `TF1` itself.** Without it, the interrupt re-entered continuously.
+- **Latency jitter.** At 1 kHz the lowest duties flickered: the ON time is only about 50 µs, and other interrupts
+  and code-cache misses move the edges by tens of µs. Timer1 runs at high priority (re-asserted every period,
+  because USB/Type-C code rewrites the priority register), and 341 Hz was the best compromise.
+- **Flash saves stall the MCU.** While the settings are written to flash (status-register writes, program, erase),
+  no interrupt runs and BL_EN freezes in its current state, which showed as bright or dark blinks after every
+  change. The brightness/contrast save is now made once, about 1.5 s after the last change, and BL_EN is held in
+  the state of the longer phase while it runs. One short dip remains after an adjustment.
+
+## Brightness is the backlight
+
+- The OSD Brightness value (`D9FD`, 312–712, 4 per percent) is the only source. `UserAdjustBrightness` sets the
+  backlight from it and applies the digital brightness at its neutral value 0x200.
+- DDC/CI VCP 0x10 set writes the OSD Brightness value (saved with the brightness/contrast record); get reports the
+  percent exactly.
+- The duty curve gives even perceived steps (CIE L*), from 13/255 at 0 % (the lowest duty that was steady) to
+  255/255 at 100 %. The firmware's own curve started at 30/255.
+
+| percent | 0 | 10 | 20 | 30 | 50 | 75 | 100 |
+|---|---|---|---|---|---|---|---|
+| duty /255 | 13 | 21 | 31 | 45 | 82 | 153 | 255 |
+
+Code and byte changes: [../patches/backlight_pwm.lst](../patches/backlight_pwm.lst),
+[../patches/PATCHES.md](../patches/PATCHES.md).
+
+## Measurements
+
+| where | state | reading |
+|---|---|---|
+| R1a (BL_EN) | picture / power saving | 3.3 V / 0.18 V |
+| R2a (net B) | any | 5 V |
+| R1a | software PWM 1 kHz, brightness 50 / 20 (old curve) | 1.7 V / 0.97 V, 1 kHz |
+| boost output | on | 18.7 V |
+
+## Panel
+
+LG LP097QX1: 12 LED strings in two arrays, 18.5 mA per string for 440 cd/m². The LED driver is external (here the
+adapter), and the panel specification gives no PWM frequency or minimum duty.

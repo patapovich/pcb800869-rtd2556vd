@@ -37,7 +37,7 @@ Names come from Realtek SDK symbols (matched against reference builds) or from b
 | `RTDDdcciSetVCPFeatureCheck` | 7:EB00 | 8:5CC5 |
 | brightness parameters (min 0x1E at +8) | 7:DDA6 | 8:56C5 (min byte at flash `0x856CD`) |
 | `PercentToRealValue` | 5:BB80 | 5:BACD |
-| set PWM0 duty (`FF4A = 255 − x`) | 3:F7DC | 3:F7D8 |
+| set PWM0 duty (`FF4A = 255 − x`); patched: duty from the OSD brightness, software PWM ([backlight-adapter.md](backlight-adapter.md)) | 3:F7DC | 3:F7D8 |
 | backlight sensor → PWM0 (`FF09` ADC) | 1:B9D2 | 1:AD97 |
 | hidden OSD backlight item (0x3E) | 1:E242 | 1:D941 |
 | `ScalerMcuDdcciSwitchPort` | 0:597E | 7:D8AE |
@@ -55,7 +55,8 @@ Names come from Realtek SDK symbols (matched against reference builds) or from b
 |---|---|
 | `FF3A–FF47` | PWM clock / dividers |
 | `FF48` | PWM enable (bit 0 = PWM0) |
-| `FF4A` | PWM0 duty, `255 − level` |
+| `FF4A` | PWM0 duty, `255 − level` (patched: duty of the BL_EN software PWM, not inverted) |
+| `FF40`, `FF4B`, `FF4D/4E`, `FF50/51` | duty/divider registers of the unused PWM1–5; the backlight patch uses them as storage (save deadline, PWM phase, ON and OFF reloads). `FF4F` and `FF52` do not read back what was written |
 | `FF53` | PWM duty type (8-bit) |
 | `FFF2` | bits 0–5: release PWM pin n (1 = GPIO) |
 | `FF22` / `FF23` | I2C slave channel / address (0x6A debug, 0x6E DDC/CI) |
@@ -124,6 +125,12 @@ The power-action dispatcher (vendor 5:A28A, jump table 5:A29E) drives `ScalerMcu
 and actions 1/3 do `FF48 &= 0xC0`, `FFF2 |= 0x3F` (all PWM off, pins released). The vendor PWM configuration is
 `_PWM0_EN` on, `_PWM0_PSAV_EN` off, `_PWM0_PDOW_EN` off. The LED dispatcher (vendor 7:EF0E) calls
 `PanelPowerAction(1)` for LED states 3 and 8.
+
+No pin is set to a PWM function in this build, so PWM0 reaches nothing. The backlight patch drives the enable pin
+(`FE23`) from Timer1 instead and hooks the four `FE23` writes in `PanelPowerAction` (2:D0E4, 2:D13D, 2:D15B,
+2:D17A) and the one in the power-off path (7:D795). Reading an MCU GPIO register (`FExx`) returns the pin level, not
+the last value written. Flash writes (settings saves) stall the MCU, interrupts included.
+See [backlight-adapter.md](backlight-adapter.md).
 
 ## Frame rate and no-support checks
 

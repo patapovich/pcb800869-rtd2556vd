@@ -83,7 +83,7 @@ pinshare:
 |---|---|---|---|
 | 78 | `FE21` (PORT81) | panel VCC enable (`Panel_ON`) | high = on |
 | 79 | `FE23` (PORT83) | backlight enable (`onBACKLITE`) | low = on |
-| PWM0 | `FF48` bit 0, duty `FF4A` | backlight PWM (`FF4A = 255 − level`) | – |
+| PWM0 | `FF48` bit 0, duty `FF4A` | vendor backlight PWM (`FF4A = 255 − level`); routed to no pin in this build. Patched: `FF4A` is the duty of the software PWM on pin 79 ([backlight-adapter.md](backlight-adapter.md)) | – |
 | 45 / 46 | `FE0E` / `FE0F` | power LEDs | – |
 | 29 | `FE02` | SPI flash write protect | – |
 | 32 | `FE04` | driven only for input "port 4" (Type-C side) | – |

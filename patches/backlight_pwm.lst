@@ -1,0 +1,293 @@
+; Backlight dimming for the PCB800869 + YKLZJB-V2 (see ../docs/backlight-adapter.md).
+; Disassembly of the code as written to this board build. The ISR (0016..002A, 00C7..00E0, 1EF2..1EFA) is
+; identical in all nine banks; the library at 25D7 is in banks 2, 3 and 7 (bank 3 copy shown, it also holds
+; the save deferral from 266B). Storage: FF4B phase, FF4D/4E ON reload, FF50/51 OFF reload, FF40 save
+; deadline: duty/divider registers of the unused, unrouted PWM1..PWM5 (checked read/write; FF4F, FF52 are not).
+
+; ---- Timer1 ISR, continued  (0:0016..0019) ----
+0:0016  C0 83     PUSH DPH                ; (free bytes between the vectors)
+0:0018  80 0C     SJMP 0026               
+
+; ---- Timer1 vector  (0:001B..0022) ----
+0:001B  C2 8F     CLR TF1                 ; Timer1 vector: clear the overflow flag (without it the ISR re-entered continuously)
+0:001D  C0 E0     PUSH ACC                
+0:001F  C0 82     PUSH DPL                
+0:0021  80 F3     SJMP 0016               ; over the serial vector at 0x0023
+
+; ---- Timer1 ISR, continued  (0:0026..002A) ----
+0:0026  90 FF 4B  MOV DPTR,#FF4Bh         ; phase register
+0:0029  01 C7     AJMP 00C7               
+
+; ---- Timer1 ISR body (was the unused Timer1 stub)  (0:00C7..00E0) ----
+0:00C7  E0        MOVX A,@DPTR            ; A = phase (0 = BL_EN on); FF4B = phase
+0:00C8  64 01     XRL A,#01h              
+0:00CA  F0        MOVX @DPTR,A            
+0:00CB  90 FE 23  MOV DPTR,#FE23h         ; BL_EN (pin 79, active low); never read back: FE23 reads the pin level
+0:00CE  F0        MOVX @DPTR,A            
+0:00CF  90 FF 4D  MOV DPTR,#FF4Dh         ; ON reload at FF4D/FF4E ...
+0:00D2  60 03     JZ 00D7                 
+0:00D4  A3        INC DPTR                ; ... or OFF reload at FF50/FF51
+0:00D5  A3        INC DPTR                
+0:00D6  A3        INC DPTR                
+0:00D7  E0        MOVX A,@DPTR            
+0:00D8  F5 8B     MOV TL1,A               
+0:00DA  A3        INC DPTR                
+0:00DB  E0        MOVX A,@DPTR            
+0:00DC  F5 8D     MOV TH1,A               
+0:00DE  02 1E F2  LJMP 1EF2               
+
+; ---- Timer1 ISR tail  (0:1EF2..1EFA) ----
+0:1EF2  D2 BB     SETB PT1                ; keep Timer1 high priority (some USB/Type-C code rewrites IP)
+0:1EF4  D0 83     POP DPH                 
+0:1EF6  D0 82     POP DPL                 
+0:1EF8  D0 E0     POP ACC                 
+0:1EFA  32        RETI                    
+
+; ---- library (banks 2/3/7) + save deferral (bank 3)  (3:25D7..26AF) ----
+3:25D7  C2 AB     CLR ET1                 ; bl_off: replaces "MOV DPTR,#FE23 / MOV A,#1 / MOVX" (A = 1, DPTR = FE23 on return)
+3:25D9  C2 8E     CLR TR1                 
+3:25DB  90 FE 23  MOV DPTR,#FE23h         
+3:25DE  74 01     MOV A,#01h              
+3:25E0  F0        MOVX @DPTR,A            
+3:25E1  22        RET                     
+3:25E2  C0 D0     PUSH PSW                ; bl_on: replaces "CLR A / MOV DPTR,#FE23 / MOVX" (A = 0, DPTR = FE23 on return)
+3:25E4  C0 F0     PUSH B                  
+3:25E6  90 FF 4A  MOV DPTR,#FF4Ah         
+3:25E9  E0        MOVX A,@DPTR            
+3:25EA  12 26 2F  LCALL 262F              
+3:25ED  90 FF 4A  MOV DPTR,#FF4Ah         
+3:25F0  E0        MOVX A,@DPTR            
+3:25F1  F4        CPL A                   
+3:25F2  60 05     JZ 25F9                 
+3:25F4  12 26 51  LCALL 2651              
+3:25F7  80 04     SJMP 25FD               
+3:25F9  C2 AB     CLR ET1                 
+3:25FB  C2 8E     CLR TR1                 
+3:25FD  90 FE 23  MOV DPTR,#FE23h         
+3:2600  E4        CLR A                   
+3:2601  F0        MOVX @DPTR,A            
+3:2602  D0 F0     POP B                   
+3:2604  D0 D0     POP PSW                 
+3:2606  22        RET                     
+3:2607  C0 F0     PUSH B                  ; duty_hook: tail of the PWM0 duty writer, R7 = duty
+3:2609  EF        MOV A,R7                
+3:260A  12 26 2F  LCALL 262F              
+3:260D  90 DD 0A  MOV DPTR,#DD0Ah         ; backlight state (PanelPowerAction status, 3 = backlight on)
+3:2610  E0        MOVX A,@DPTR            
+3:2611  54 07     ANL A,#07h              
+3:2613  64 03     XRL A,#03h              
+3:2615  70 15     JNZ 262C                
+3:2617  EF        MOV A,R7                
+3:2618  F4        CPL A                   
+3:2619  60 08     JZ 2623                 
+3:261B  20 AB 0E  JB ET1,262C             ; already running: new reloads apply from the next phase
+3:261E  12 26 51  LCALL 2651              
+3:2621  80 09     SJMP 262C               
+3:2623  C2 AB     CLR ET1                 
+3:2625  C2 8E     CLR TR1                 
+3:2627  90 FE 23  MOV DPTR,#FE23h         
+3:262A  E4        CLR A                   
+3:262B  F0        MOVX @DPTR,A            
+3:262C  D0 F0     POP B                   
+3:262E  22        RET                     
+3:262F  C0 E0     PUSH ACC                ; calc: A = duty -> FF4D/4E = ~(duty*K), FF50/51 = ~((255-duty)*K); K = 84 (about 341 Hz)
+3:2631  75 F0 54  MOV B,#54h              
+3:2634  A4        MUL AB                  
+3:2635  F4        CPL A                   
+3:2636  90 FF 4D  MOV DPTR,#FF4Dh         
+3:2639  F0        MOVX @DPTR,A            
+3:263A  A3        INC DPTR                
+3:263B  E5 F0     MOV A,B                 
+3:263D  F4        CPL A                   
+3:263E  F0        MOVX @DPTR,A            
+3:263F  D0 E0     POP ACC                 
+3:2641  F4        CPL A                   
+3:2642  75 F0 54  MOV B,#54h              
+3:2645  A4        MUL AB                  
+3:2646  F4        CPL A                   
+3:2647  90 FF 50  MOV DPTR,#FF50h         
+3:264A  F0        MOVX @DPTR,A            
+3:264B  A3        INC DPTR                
+3:264C  E5 F0     MOV A,B                 
+3:264E  F4        CPL A                   
+3:264F  F0        MOVX @DPTR,A            
+3:2650  22        RET                     
+3:2651  C2 AB     CLR ET1                 ; start: PWM in the ON phase
+3:2653  C2 8E     CLR TR1                 
+3:2655  90 FF 4D  MOV DPTR,#FF4Dh         
+3:2658  E0        MOVX A,@DPTR            
+3:2659  F5 8B     MOV TL1,A               
+3:265B  A3        INC DPTR                
+3:265C  E0        MOVX A,@DPTR            
+3:265D  F5 8D     MOV TH1,A               
+3:265F  C2 8F     CLR TF1                 
+3:2661  90 FE 23  MOV DPTR,#FE23h         
+3:2664  E4        CLR A                   
+3:2665  F0        MOVX @DPTR,A            
+3:2666  D2 8E     SETB TR1                
+3:2668  D2 AB     SETB ET1                
+3:266A  22        RET                     
+3:266B  90 DC 63  MOV DPTR,#DC63h         ; save deferral, entered from the main loop (1:FE46 -> 1:FFC0 -> here)
+3:266E  E0        MOVX A,@DPTR            
+3:266F  B4 10 0F  CJNE A,#10h,2681        ; a brightness/contrast save (0x10) was posted: swallow it ...
+3:2672  E4        CLR A                   
+3:2673  F0        MOVX @DPTR,A            
+3:2674  E5 4A     MOV A,4Ah               ; ... and set a deadline 6 x 256 ms ahead (IRAM 4Ah = Timer2 ms counter, high byte)
+3:2676  24 06     ADD A,#06h              
+3:2678  70 01     JNZ 267B                
+3:267A  04        INC A                   
+3:267B  90 FF 40  MOV DPTR,#FF40h         
+3:267E  F0        MOVX @DPTR,A            
+3:267F  80 17     SJMP 2698               
+3:2681  90 FF 40  MOV DPTR,#FF40h         ; deadline pending and reached?
+3:2684  E0        MOVX A,@DPTR            
+3:2685  60 11     JZ 2698                 
+3:2687  B5 4A 0E  CJNE A,4Ah,2698         
+3:268A  90 DC 63  MOV DPTR,#DC63h         
+3:268D  E0        MOVX A,@DPTR            
+3:268E  70 08     JNZ 2698                
+3:2690  74 10     MOV A,#10h              ; post the save now, it runs below in this pass
+3:2692  F0        MOVX @DPTR,A            
+3:2693  E4        CLR A                   
+3:2694  90 FF 40  MOV DPTR,#FF40h         
+3:2697  F0        MOVX @DPTR,A            
+3:2698  90 DC 63  MOV DPTR,#DC63h         ; any message: hold BL_EN in the dominant state while the dispatcher runs (flash work stalls the MCU)
+3:269B  E0        MOVX A,@DPTR            
+3:269C  60 0C     JZ 26AA                 
+3:269E  12 FF AF  LCALL FFAF              
+3:26A1  90 78 DC  MOV DPTR,#78DCh         ; dispatcher 1:78DC through the bank-1 switch 01E0
+3:26A4  12 01 E0  LCALL 01E0              
+3:26A7  02 FF C5  LJMP FFC5               
+3:26AA  90 78 DC  MOV DPTR,#78DCh         
+3:26AD  02 01 E0  LJMP 01E0               
+
+; ---- brightness -> backlight (bank 3)  (3:FF00..FF49) ----
+3:FF00  EF        MOV A,R7                ; CORE: R6:R7 = OSD brightness (312..712, 4 per percent) -> percent -> duty
+3:FF01  03        RR A                    
+3:FF02  03        RR A                    
+3:FF03  54 3F     ANL A,#3Fh              
+3:FF05  FF        MOV R7,A                
+3:FF06  EE        MOV A,R6                
+3:FF07  03        RR A                    
+3:FF08  03        RR A                    
+3:FF09  54 C0     ANL A,#C0h              
+3:FF0B  4F        ORL A,R7                
+3:FF0C  C3        CLR C                   
+3:FF0D  94 4E     SUBB A,#4Eh             
+3:FF0F  50 01     JNC FF12                
+3:FF11  E4        CLR A                   
+3:FF12  B4 65 00  CJNE A,#65h,FF15        
+3:FF15  40 02     JC FF19                 
+3:FF17  74 64     MOV A,#64h              
+3:FF19  90 FF 4A  MOV DPTR,#FF4Ah         ; perceptual duty table (CIE L*, minimum 13/255)
+3:FF1C  93        MOVC A,@A+DPTR          
+3:FF1D  FF        MOV R7,A                
+3:FF1E  90 D9 C9  MOV DPTR,#D9C9h         ; D9C9 kept in step
+3:FF21  E4        CLR A                   
+3:FF22  F0        MOVX @DPTR,A            
+3:FF23  A3        INC DPTR                
+3:FF24  EF        MOV A,R7                
+3:FF25  F0        MOVX @DPTR,A            
+3:FF26  90 FF 4A  MOV DPTR,#FF4Ah         
+3:FF29  F0        MOVX @DPTR,A            
+3:FF2A  02 26 07  LJMP 2607               ; bl_softpwm duty_hook
+3:FF2D  C0 06     PUSH 06h                ; WRE: the PWM0 duty writer (UserAdjustBacklight tail); the requested value is ignored
+3:FF2F  90 D9 FD  MOV DPTR,#D9FDh         
+3:FF32  E0        MOVX A,@DPTR            
+3:FF33  FE        MOV R6,A                
+3:FF34  A3        INC DPTR                
+3:FF35  E0        MOVX A,@DPTR            
+3:FF36  FF        MOV R7,A                
+3:FF37  12 FF 00  LCALL FF00              
+3:FF3A  D0 06     POP 06h                 
+3:FF3C  22        RET                     
+3:FF3D  12 FF 00  LCALL FF00              ; UBH: UserAdjustBrightness entry
+3:FF40  7E 02     MOV R6,#02h             ; digital brightness always neutral (0x200)
+3:FF42  7F 00     MOV R7,#00h             
+3:FF44  90 D8 7D  MOV DPTR,#D87Dh         
+3:FF47  02 DD 7F  LJMP DD7F               
+
+; 3:FF4A..FFAE  duty table, 101 bytes: p -> duty (see PATCHES.md)
+
+; ---- freeze / resume (bank 3)  (3:FFAF..FFDC) ----
+3:FFAF  30 AB 12  JNB ET1,FFC4            ; FRZ: stop PWM, BL_EN to the dominant state (duty >= 128 on, else off)
+3:FFB2  C2 AB     CLR ET1                 
+3:FFB4  C2 8E     CLR TR1                 
+3:FFB6  90 FF 4A  MOV DPTR,#FF4Ah         
+3:FFB9  E0        MOVX A,@DPTR            
+3:FFBA  33        RLC A                   
+3:FFBB  74 01     MOV A,#01h              
+3:FFBD  50 01     JNC FFC0                
+3:FFBF  E4        CLR A                   
+3:FFC0  90 FE 23  MOV DPTR,#FE23h         
+3:FFC3  F0        MOVX @DPTR,A            
+3:FFC4  22        RET                     
+3:FFC5  90 DD 0A  MOV DPTR,#DD0Ah         ; RSM: restart if the backlight is on and duty < 255
+3:FFC8  E0        MOVX A,@DPTR            
+3:FFC9  54 07     ANL A,#07h              
+3:FFCB  64 03     XRL A,#03h              
+3:FFCD  70 0D     JNZ FFDC                
+3:FFCF  90 FF 4A  MOV DPTR,#FF4Ah         
+3:FFD2  E0        MOVX A,@DPTR            
+3:FFD3  F4        CPL A                   
+3:FFD4  60 06     JZ FFDC                 
+3:FFD6  20 AB 03  JB ET1,FFDC             
+3:FFD9  02 26 51  LJMP 2651               
+3:FFDC  22        RET                     
+
+; ---- DDC/CI VCP 10 set (bank 8)  (8:7180..719D) ----
+8:7180  75 F0 04  MOV B,#04h              ; DDC/CI VCP 10 set: A = percent -> OSD brightness = 312 + 4 * percent
+8:7183  A4        MUL AB                  
+8:7184  24 38     ADD A,#38h              
+8:7186  FF        MOV R7,A                
+8:7187  E5 F0     MOV A,B                 
+8:7189  34 01     ADDC A,#01h             
+8:718B  FE        MOV R6,A                
+8:718C  90 D9 FD  MOV DPTR,#D9FDh         
+8:718F  EE        MOV A,R6                
+8:7190  F0        MOVX @DPTR,A            
+8:7191  A3        INC DPTR                
+8:7192  EF        MOV A,R7                
+8:7193  F0        MOVX @DPTR,A            
+8:7194  12 0F CC  LCALL 0FCC              ; UserAdjustBrightness (backlight follows)
+8:7197  90 DC 63  MOV DPTR,#DC63h         ; save message 0x10 (brightness/contrast record)
+8:719A  74 10     MOV A,#10h              
+8:719C  F0        MOVX @DPTR,A            
+8:719D  22        RET                     
+
+; ---- backlight getter (bank 8)  (8:7200..7225) ----
+8:7200  90 D9 FD  MOV DPTR,#D9FDh         ; backlight getter (VCP 10 get): percent from the OSD brightness ...
+8:7203  E0        MOVX A,@DPTR            
+8:7204  FE        MOV R6,A                
+8:7205  A3        INC DPTR                
+8:7206  E0        MOVX A,@DPTR            
+8:7207  CE        XCH A,R6                
+8:7208  03        RR A                    
+8:7209  03        RR A                    
+8:720A  54 C0     ANL A,#C0h              
+8:720C  CE        XCH A,R6                
+8:720D  03        RR A                    
+8:720E  03        RR A                    
+8:720F  54 3F     ANL A,#3Fh              
+8:7211  4E        ORL A,R6                
+8:7212  C3        CLR C                   
+8:7213  94 4E     SUBB A,#4Eh             
+8:7215  50 01     JNC 7218                
+8:7217  E4        CLR A                   
+8:7218  B4 65 00  CJNE A,#65h,721B        
+8:721B  40 02     JC 721F                 
+8:721D  74 64     MOV A,#64h              
+8:721F  90 72 30  MOV DPTR,#7230h         ; ... -> the firmware-linear value LIN[p] at 8:7230
+8:7222  93        MOVC A,@A+DPTR          
+8:7223  7E 00     MOV R6,#00h             
+8:7225  22        RET                     
+
+; 8:7230..7294  LIN table: the firmware curve 30 + 112p/50 (p <= 50), 142 + 113(p-50)/50
+
+; ---- main-loop hook (bank 1)  (1:FFC0..FFC5) ----
+1:FFC0  90 26 6B  MOV DPTR,#266Bh         ; main-loop dispatcher wrapper -> bank 3 save deferral
+1:FFC3  02 02 04  LJMP 0204               
+
+; hooks: 2:D0E4, 2:D17A, 7:D795 -> LCALL bl_off; 2:D13D, 2:D15B -> LCALL bl_on; 3:F7D8 -> LJMP WRE;
+;        3:DD7C -> LJMP UBH; 8:32EB -> LJMP 8:7180; 8:5712 -> LJMP 8:7200; 1:FE46 -> LCALL 1:FFC0
+; 4:FF00..FF6B holds an earlier, unused variant (freeze around the flash write/erase calls); nothing calls it.

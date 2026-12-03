@@ -43,6 +43,7 @@ All of them are in [../patches/PATCHES.md](../patches/PATCHES.md) with sources i
 | Sharpness shown as -2 … 2 | five new texts (indices 0x6E–0x72) through a lookup extension at 2:8115; level 2 (shown 0) uses an identity 1:1 table: pixel-exact at native resolution ([refresh-and-native-mode.md](refresh-and-native-mode.md)) |
 | Menu key without a picture | modes 4/5 open the menu; real power saving: the press wakes the display and sets a flag (`DDFE`); as soon as the power status is normal and the mode is searching (2), no support (4), no signal (5) or fake power saving (6), the panel is powered and the menu opens (the Type-C search alone takes 4.5 s); fake power saving at the press: panel on and open at once; an open menu postpones the power-saving timers (events 6/7). Waking from real power saving (no cable on the selected input) still takes a few seconds: that is the firmware's own wake-up |
 | Rocker "+" with the menu closed | opens the brightness quick-adjust instead of volume |
+| Brightness (Picture page and quick-adjust) | sets the backlight (software PWM); the digital picture brightness stays neutral ([backlight-adapter.md](backlight-adapter.md)) |
 | Keypad | new scan with debounce ([keypad.md](keypad.md)) |
 | Messages | "HDMI" input name, Power Saving, No Signal and No Cable messages hidden ([firmware.md](firmware.md)) |
 

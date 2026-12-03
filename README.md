@@ -17,9 +17,11 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
   → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
 - **Panel-native 2048×1536 works from a Raspberry Pi 3** at 60 Hz / 197.27 MHz with minimal blanking (the vendor
   EDID's 205 MHz timing was unstable). → [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)
-- **The YKLZJB-V2 adapter ignores both the scaler's backlight enable and its PWM**, so the backlight stays
-  lit on "no signal". The fix is a hardware mod on the adapter, not a firmware patch.
-  → [docs/backlight-adapter.md](docs/backlight-adapter.md)
+- **Backlight off and dimming.** As fitted, the YKLZJB-V2 adapter enables its boost converter from a net that is
+  always at 5 V, so the backlight never went off; one solder bridge (R4) makes it follow the scaler's backlight
+  enable. No scaler pin carries PWM to the adapter in this build, so dimming is a firmware software PWM on the
+  enable pin (Timer1, about 341 Hz). The OSD Brightness and DDC/CI VCP 0x10 now set the backlight on a perceptually
+  even curve. → [docs/backlight-adapter.md](docs/backlight-adapter.md)
 - **The scaler answers on the HDMI DDC bus**: DDC/CI (including the MCCS timing report, useful as a remote
   "what is the scaler doing" probe) and the ISP port, which reads the whole SPI flash.
   → [docs/ddc-i2c.md](docs/ddc-i2c.md)
@@ -59,6 +61,8 @@ gives `/dev/i2c-2`.
 | [`tools/rtd_isp_regs.py`](tools/rtd_isp_regs.py), [`tools/rtd_isp_dpcd.py`](tools/rtd_isp_dpcd.py) | read the scaler's display-timing registers / the eDP panel's DPCD over DDC ISP | AUX/index registers only (reads) |
 | [`tools/edid_decode.py`](tools/edid_decode.py) | decode a 256-byte EDID including the CTA extension | – |
 | [`tools/edid_patch.py`](tools/edid_patch.py) | build a patched EDID / 4 KB sector / full image **as files** from your dump | – |
+| [`tools/bl_en_bitbang.py`](tools/bl_en_bitbang.py) | pulse the backlight enable (pin 79) from the host at a given frequency and duty, MCU held in ISP mode | one MCU GPIO register; MCU reset at the end |
+| [`tools/testbus_pin79.py`](tools/testbus_pin79.py), [`tools/testbus_sweep.py`](tools/testbus_sweep.py) | route the scaler test bus to pin 79 / search it for the PWM0 signal by sampling the pin | test-mode and pin-share registers, restored; MCU reset at the end |
 | [`tools/pi/`](tools/pi) | Raspberry Pi mode tests: `hztest.sh` (config.txt mode + reboot), `hz_pattern.sh` (test pattern), `hz_scan.sh` (automated scan via DDC/CI) | – |
 
 The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](analysis/README.md).
@@ -74,8 +78,8 @@ The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](
 
 `rtd_isp_read.py` and `rtd_isp_write.py` halt the scaler MCU while they run (the display goes dark), then
 restart it. Before you write anything: make a full backup, compare it with a second read, and keep an
-SPI-clip programmer at hand. `rtd_isp_write.py` was used on exactly one board (ZB25VQ80 flash) for a one-byte
-patch. On a Raspberry Pi with `start_file=start_cd.elf` in `config.txt`, never
+SPI-clip programmer at hand. `rtd_isp_write.py` was used on exactly one board (ZB25VQ80 flash), for every change in
+[patches/PATCHES.md](patches/PATCHES.md). On a Raspberry Pi with `start_file=start_cd.elf` in `config.txt`, never
 raise `gpu_mem` above 16: the Pi will not boot (see [docs/refresh-and-native-mode.md](docs/refresh-and-native-mode.md)).
 
 ## Credits

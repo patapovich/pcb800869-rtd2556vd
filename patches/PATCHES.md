@@ -356,3 +356,103 @@ Text 0x67, 12 language copies (`2d 4e 44 39 1c` -> `2e 2c 1b 08 1c`).
 | `0x24FFB` | 2:4FFB | `2d 4e 44 39` | `2e 2c 1b 08` |
 | `0x25001` | 2:5001 | `2d 4e 44 39` | `2e 2c 1b 08` |
 | `0x25007` | 2:5007 | `2d 4e 44 39` | `2e 2c 1b 08` |
+
+## PWM0 at 20 kHz (no effect)
+
+Written before the adapter was understood. PWM0 reaches no pin in this build, so these change nothing; they are still
+in the flash. (A PWM0 polarity patch at 3:F7D8 written at the same time is replaced by the brightness hook below.)
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x2D153` | 2:D153 | `68 7c 01` | `20 7c 4e` |
+| `0x2D1A1` | 2:D1A1 | `68 7c 01` | `20 7c 4e` |
+| `0x7E355` | 7:E355 | `f0 7c 00` | `20 7c 4e` |
+
+## Backlight: software PWM on BL_EN, brightness = backlight, saves coalesced
+
+Net change against the state after the USB-C label patch. Sources and comments:
+[backlight_pwm.lst](backlight_pwm.lst); background: [../docs/backlight-adapter.md](../docs/backlight-adapter.md).
+Needs the R4 bridge on the YKLZJB-V2 adapter.
+
+Timer1 interrupt, identical in all nine banks (vector 0x001B, gaps 0x0016 and 0x0026, the unused Timer1 stub at
+0x00C7, padding at 0x1EF2):
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x00016` | 0:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x00026` | 0:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x000C7` | 0:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x01EF2` | 0:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x10016` | 1:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x10026` | 1:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x100C7` | 1:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x11EF2` | 1:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x20016` | 2:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x20026` | 2:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x200C7` | 2:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x21EF2` | 2:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x30016` | 3:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x30026` | 3:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x300C7` | 3:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x31EF2` | 3:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x40016` | 4:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x40026` | 4:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x400C7` | 4:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x41EF2` | 4:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x50016` | 5:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x50026` | 5:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x500C7` | 5:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x51EF2` | 5:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x60016` | 6:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x60026` | 6:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x600C7` | 6:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x61EF2` | 6:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x70016` | 7:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x70026` | 7:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x700C7` | 7:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x71EF2` | 7:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+| `0x80016` | 8:0016 | `ff ff ff ff ff 02 00 c7 ff ff ff ff ff` | `c0 83 80 0c ff c2 8f c0 e0 c0 82 80 f3` |
+| `0x80026` | 8:0026 | `ff ff ff ff ff` | `90 ff 4b 01 c7` |
+| `0x800C7` | 8:00C7 | `26 bytes` | `26 bytes of code/data (see sources)` |
+| `0x81EF2` | 8:1EF2 | `ff ff ff ff ff ff ff ff ff` | `d2 bb d0 83 d0 82 d0 e0 32` |
+
+Library (banks 2, 3, 7; bank 3 also holds the save deferral) and the backlight on/off hooks:
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x225D7` | 2:25D7 | `148 bytes` | `148 bytes of code/data (see sources)` |
+| `0x2D0E4` | 2:D0E4 | `90 fe 23 74 01 f0` | `12 25 d7 00 00 00` |
+| `0x2D13D` | 2:D13D | `e4 90 fe 23 f0` | `12 25 e2 00 00` |
+| `0x2D15B` | 2:D15B | `e4 90 fe 23 f0` | `12 25 e2 00 00` |
+| `0x2D17A` | 2:D17A | `90 fe 23 74 01 f0` | `12 25 d7 00 00 00` |
+| `0x325D7` | 3:25D7 | `217 bytes` | `217 bytes of code/data (see sources)` |
+| `0x725D7` | 7:25D7 | `148 bytes` | `148 bytes of code/data (see sources)` |
+| `0x7D795` | 7:D795 | `90 fe 23 04 f0` | `12 25 d7 00 00` |
+
+Brightness = backlight (UserAdjustBrightness, PWM0 duty writer, DDC/CI VCP 0x10 set and get, duty table, freeze /
+resume):
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x3DD7C` | 3:DD7C | `90 d8 7d` | `02 ff 3d` |
+| `0x3F7D8` | 3:F7D8 | `c3 74 ff 9f ff 90 ff 4a ef f0 22` | `02 ff 2d ef f0 02 26 07 00 00 00` |
+| `0x3FF00` | 3:FF00 | `221 bytes` | `221 bytes of code/data (see sources)` |
+| `0x832EB` | 8:32EB | `90 d8 8e` | `02 71 80` |
+| `0x85712` | 8:5712 | `90 d9 c9` | `02 72 00` |
+| `0x87180` | 8:7180 | `30 bytes` | `30 bytes of code/data (see sources)` |
+| `0x87200` | 8:7200 | `38 bytes` | `38 bytes of code/data (see sources)` |
+| `0x87230` | 8:7230 | `100 bytes` | `100 bytes of code/data (see sources)` |
+
+Brightness/contrast saves coalesced, BL_EN held during saves (main-loop dispatcher call 1:FE46):
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x1FE47` | 1:FE47 | `78 dc` | `ff c0` |
+| `0x1FFC0` | 1:FFC0 | `ff ff ff ff ff ff` | `90 26 6b 02 02 04` |
+
+The PWM period factor K (84, about 341 Hz) is the immediate of the two `MOV B,#K` at 2631 and 2642
+in banks 2, 3 and 7. The duty table at 3:FF4A (101 bytes, percent → duty /255):
+13 14 14 15 16 17 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 34 35 36 38 39 40 42 43 45 46 48 49 51 53 54 56 58 60
+62 63 65 67 69 71 73 76 78 80 82 84 87 89 91 94 96 99 102 104 107 110 112 115 118 121 124 127 130 133 136 139 143 146
+149 153 156 160 163 167 170 174 178 182 185 189 193 197 201 206 210 214 218 223 227 232 236 241 245 250 255.
+4:FF00–FF6B holds an earlier, unused variant; nothing calls it.
