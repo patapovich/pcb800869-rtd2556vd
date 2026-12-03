@@ -74,6 +74,27 @@ Below 23.0 Hz the separate resolution check (bank 2 `0xE69C`, compare with 230) 
 the window (e.g. 1280×1024@75, 120 kHz panel line rate) still exceed the 220 MHz maximum. Raising that would
 overclock the panel, so it was not tried.
 
+### Upper limit, measured
+
+Raspberry Pi 3 source, scaler state from DDC/CI, test pattern with the mode written on it:
+
+| input | pixel clock | result |
+|---|---|---|
+| native 2048×1536 @ 60 Hz (H total 2128, V total 1545) | 197.3 MHz | OK |
+| native @ 61, 62, 63 Hz | 200.6–207.1 MHz | OK (63 Hz watched on the panel) |
+| native @ 64, 65 Hz | 210.4, 213.7 MHz | OK, watched on the panel; above the panel's 208 MHz DCLK maximum |
+| native @ 66, 67, 68 Hz | 217.0–223.6 MHz | No Support |
+| native @ 69 Hz | 226.9 MHz | scaler reports active and in range (VCP D6 = 1, timing status 0), **no picture** |
+| 1024×768 (V total 806, 2× scaled = 1612 panel lines) @ 61, 62, 63 Hz | 66–68 MHz | OK |
+| 1024×768 @ 64–69 Hz | 69–75 MHz | No Support |
+
+The cut-off follows the 220 MHz D-clock maximum: panel clock ≈ panel H total (a little above 2128) × panel lines ×
+refresh. A scaled mode has more panel lines per frame (1612 for 1024×768, 1600 for 1080p and 1600×1200), so it hits
+the limit at a lower refresh than the native mode. The 69 Hz case shows that "active" over DDC/CI is not proof of a
+picture: the D-clock check apparently passes again past some wrap-around, but the panel stays dark. The same caution
+applies to native 2048×1536 at 24–50 Hz with the pixel clock lowered (37–77 kHz line rate): the scaler reports
+active, but the panel was not watched, and the earlier test at 39.5 kHz was black.
+
 Tall vertical blank instead of a low clock (native 2048×1536, 180 MHz, stock or patched firmware): 50 Hz (1692 lines)
 OK, 48 Hz (1762 lines) no picture although the scaler reports active, 30 Hz (2820 lines) No Signal.
 

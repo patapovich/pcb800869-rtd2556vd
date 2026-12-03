@@ -25,7 +25,8 @@ these bytes does not break boot. Both are in the 4 KB sector `0x25000–0x25FFF`
 - **Physical size: 60×34 cm.** That is a 16:9 value; the real panel is 19.7×14.8 cm (4:3).
 
 Several of these timings fall outside what the scaler accepts (see
-[refresh-and-native-mode.md](refresh-and-native-mode.md)): all 75 Hz modes and 1080p24/25/30/50.
+[refresh-and-native-mode.md](refresh-and-native-mode.md)): all 70/75 Hz modes, and with the stock firmware also
+1080p24/25/30/50 (they work after the clock-floor patch).
 
 ## Comparison
 
@@ -50,16 +51,41 @@ Audio Data Block (LPCM) and Speaker Allocation block were removed, the "basic au
 source treats the sink as DVI, and the Raspberry Pi then limits the pixel clock to 165 MHz, which rules out the native
 180 MHz mode. Sources now send no audio. The EDID read back from the bus (0x50) matched the new EDID byte for byte.
 
+## Corrected EDID (flashed)
+
+Built with `tools/edid_patch.py` from the no-audio EDID above and flashed into both copies (HDMI and TYPEC). The live
+EDID read back from 0x50 matched byte for byte.
+
+| item | stock | now |
+|---|---|---|
+| preferred timing | 2048×1536 @ 60.37 Hz, 205 MHz, H total 2198 | 2048×1536 @ 60.00 Hz, 197.27 MHz, H total 2128, V total 1545 (tested) |
+| range limits | V 56–86 Hz, H 30–113 kHz, 300 MHz | V 23–60 Hz, H 15–95 kHz, 200 MHz |
+| established | 720×400@70, 640×480@60/75, 800×600@60/75, 1024×768@60/75, 1280×1024@75 | 640×480@60, 800×600@60, 1024×768@60 |
+| standard | 2048×1536, 1920×1200, 1152×864@75, 1600×1200, 1280×1024, "1200×960 5:4" | 2048×1536, 1920×1200, 1600×1200, 1280×1024, 1280×960 (all @60) |
+| first CTA DTD | 1080p60 (V total 1125) | 1080p60 with V total 1500, 198 MHz (VIC 16 still lists plain 1080p60) |
+| HDMI VSDB max TMDS | 305 MHz | 225 MHz |
+| size | 60×34 cm, DTD 597×336 mm | 20×15 cm, DTD 197×147 mm |
+| name | `HDMI` / `TYPEC` | `LP097QX1` (the serial descriptor still says `HDMI` / `TYPEC`) |
+
+Why: the measured upper limit is the firmware's 220 MHz panel-clock maximum
+([refresh-and-native-mode.md](refresh-and-native-mode.md)). Only the native mode reaches 61–65 Hz; scaled 1080p,
+1600×1200 and 1024×768 stop at about 63 Hz, so a 60 Hz maximum keeps sources on modes that all work. The 4:3 modes
+fill the panel without stretching. The tall-blank 1080p60 DTD lets the Auto aspect setting letterbox 16:9
+([aspect-ratio.md](aspect-ratio.md)); a source that picks VIC 16 instead gets the full-screen picture. The feature
+byte has no GTF / continuous-frequency bit, so sources do not generate their own timings from the range.
+
 ## Patch generator
 
 `tools/edid_patch.py --dump FLASH.bin` builds a corrected EDID **as files only**: `edid_*_orig/new.bin`, the
 whole 4 KB sector, a full patched image, and `edid_compare.txt` (decoded before/after, hex diff, sha256). Defaults:
 
-- size 20×15 cm and DTD image size 197×148 mm (96 µm pixel pitch)
+- size 20×15 cm and DTD image size 197×147 mm (LP097QX1 datasheet active area 196.608×147.456 mm, 96 µm pixel pitch)
 - name `LP097QX1` (`--name`)
-- range V 50–61 Hz (`--vmin`, `--vmax`)
-- timings outside that range removed: established @70/@75, standard 1152×864@75, CTA VIC 32/33/34. The CTA
-  block is rebuilt and both checksums recomputed.
+- range V 23–60 Hz, H 15–95 kHz, 200 MHz (`--vmin`, `--vmax`, `--hmin`, `--hmax`, `--pclk`)
+- timings outside that range removed (established @70/@75, standard 1152×864@75); the CTA block is rebuilt and
+  both checksums recomputed
+- preferred DTD, 1280×960 standard timing, tall-blank 1080p60 CTA DTD (`--no-tall` keeps the plain one) and VSDB
+  max TMDS (`--tmds`) as in the table above
 
 It refuses to run if the offsets do not hold a valid EDID (a different firmware build). With the measured limits a
 tighter set (only timings whose panel line rate lands in 82–101 kHz) would be more exact. `edid_decode.py` decodes
