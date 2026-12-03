@@ -80,8 +80,8 @@ Things that broke on the way:
 
 - The OSD Brightness value (`D9FD`, 312–712, 4 per percent) is the only source. `UserAdjustBrightness` sets the
   backlight from it and applies the digital brightness at its neutral value 0x200.
-- DDC/CI VCP 0x10 set writes the OSD Brightness value (saved with the brightness/contrast record); get reports the
-  percent exactly.
+- DDC/CI VCP 0x10 set writes the OSD Brightness value but does not save it to flash, so automated changes never
+  blink; get reports the percent exactly. OSD changes are saved.
 - The duty curve gives even perceived steps (CIE L*), from 13/255 at 0 % (the lowest duty that was steady) to
   255/255 at 100 %. The firmware's own curve started at 30/255.
 

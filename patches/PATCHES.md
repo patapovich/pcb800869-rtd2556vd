@@ -456,3 +456,28 @@ in banks 2, 3 and 7. The duty table at 3:FF4A (101 bytes, percent → duty /255)
 62 63 65 67 69 71 73 76 78 80 82 84 87 89 91 94 96 99 102 104 107 110 112 115 118 121 124 127 130 133 136 139 143 146
 149 153 156 160 163 167 170 174 178 182 185 189 193 197 201 206 210 214 218 223 227 232 236 241 245 250 255.
 4:FF00–FF6B holds an earlier, unused variant; nothing calls it.
+
+## DDC/CI brightness not saved
+
+A VCP 0x10 set no longer posts the brightness save (a flash save stalls the MCU and blinks the software-PWM backlight).
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x87197` | 8:7197 | `90` | `22` |
+
+## Other page: Messages Off / On
+
+The Language row becomes "Messages"; the setting (`D9C9` bit 7) gates the input-name, Power Saving, No Signal and No
+Cable messages. Listing: [messages_menu.lst](messages_menu.lst). The backlight code (3:FF20) now leaves `D9C9` alone.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x16C5B` | 1:6C5B | `43 27 70 07 12` | `7e 14 02 6d 35` |
+| `0x179CB` | 1:79CB | `00 00 00` | `12 7e 3d` |
+| `0x179E7` | 1:79E7 | `90 dc 61 e0 70 02 a3 e0 80 6e` | `12 7e 2f 50 73 00 00 00 00 00` |
+| `0x17E05` | 1:7E05 | `d0 e0 ff 54 0f fd 7c 00` | `c9 e0 64 80 f0 12 7e 14` |
+| `0x17E0F` | 1:7E0F | `68 bytes` | `68 bytes of code/data (see sources)` |
+| `0x1FFE3` | 1:FFE3 | `7a 78` | `7e 48` |
+| `0x24032` | 2:4032 | `25 35 42 3b 49 35 3b 39` | `26 39 47 47 35 3b 39 47` |
+| `0x24F5F` | 2:4F5F | `1e 42 3b 40 3d 47 3c` | `28 3a 3a ff 28 42 01` |
+| `0x3FF20` | 3:FF20 | `c9 e4 f0 a3 ef f0` | `ca ef f0 00 00 00` |

@@ -12,12 +12,15 @@
   2:8126 (indices 0x00–0x6D)**, not the generic pointer table at 2:5641. Selected indices: `00` Picture, `02` Color,
   `04` Input, `05` Audio, `06` Other, `0A` Brightness, `0B` Contrast, `0C` Sharpness, `17` Temperature, `18` Eco,
   `1C` Hue, `1D` Saturation, `1F` Aspect, `22` DCR, `2C` Auto Select, `51` Off, `52` On, `5B` Full, `5C` 16:9,
-  `61` Backlight Sensor, `62` Exit, `63` Return, `64` TypecCharge (now "Power to USB-C"), `67` TypeC (now "USB-C"), `68` HDMI. Each text holds 12 language copies
+  `61` Backlight Sensor, `62` Exit, `63` Return, `64` TypecCharge (now "Power to USB-C"), `67` TypeC (now "USB-C"), `68` HDMI,
+  `36` Language (now "Messages"), `53` the language names (copies 0/1 now "Off" / "On "), `32` Reset. Each text holds 12 language copies
   separated by `FF`.
 - Font: 74 glyphs at 6:26E1, 27 bytes each, in the order of the SDK font table: `01` space, `08` "-", `0B`–`14`
   digits, `15` ":", `1A` "A" … There is no "+".
 - Settings: `D9D2` bits 3–5 sharpness (0–4), `D9D4` bits 0–2 aspect, bit 3 DDC/CI, bit 4 DCR, `D9DA` volume,
-  `D9FD` brightness, `D9E2` backlight sensor, `DAFF` bits 1–4 source scan type (0 fixed port, 1 auto).
+  `D9FD` brightness, `D9E2` backlight sensor, `DAFF` bits 1–4 source scan type (0 fixed port, 1 auto), `D9D0` bits 0–3
+  language, `D9C9` bit 7 Messages (patched; `D9C9` is the first word of the OSD user data, saved with event message
+  `0x0D`).
 - Free space used by the patches: bank 1 `FF00–FFFB` and `25D7–263C` (its copy of the common area), bank 2
   `FF00–FF9E` and `FFC0–FFCE`, bank 8 `7000–7179`. XDATA `DDFE` (above the highest referenced byte `DDC7`) holds a
   flag.
@@ -45,7 +48,7 @@ All of them are in [../patches/PATCHES.md](../patches/PATCHES.md) with sources i
 | Rocker "+" with the menu closed | opens the brightness quick-adjust instead of volume |
 | Brightness (Picture page and quick-adjust) | sets the backlight (software PWM); the digital picture brightness stays neutral ([backlight-adapter.md](backlight-adapter.md)) |
 | Keypad | new scan with debounce ([keypad.md](keypad.md)) |
-| Messages | "HDMI" input name, Power Saving, No Signal and No Cable messages hidden ([firmware.md](firmware.md)) |
+| Other: Messages Off / On | the Language row (state 0x39) became "Messages": OK toggles it (no language list; the menu stays in the current language). It gates the "HDMI" / "USB-C" input name, Power Saving, No Signal and No Cable messages, which were hidden for good before ([firmware.md](firmware.md)). Default Off; Reset sets Off |
 
 Every patch was checked by disassembling the result with Ghidra and, for new code, by running it in
 [`patches/emu8051.py`](../patches/emu8051.py) with the firmware calls stubbed. Flash writes went through

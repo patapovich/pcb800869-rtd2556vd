@@ -29,7 +29,8 @@ from the OSD.
 - **VCP 0x10 (brightness):** vendor firmware: the percent value goes through `PercentToRealValue` with min 0x1E,
   center 0x8E and max 0xFF, then to `FF4A = 255 − value` (PWM0), which reaches no pin on this board. Patched: set
   writes the OSD Brightness value and the backlight follows on a perceptual curve (0 % = duty 13/255); get returns
-  the same percent ([backlight-adapter.md](backlight-adapter.md)). The vendor min byte is at
+  the same percent ([backlight-adapter.md](backlight-adapter.md)). A set is **not saved to flash** (a save stalls the
+  MCU and blinks the backlight), so after power-up the last brightness set from the OSD applies; the host re-sends it. The vendor min byte is at
   flash `0x856CD` in this board's build (vendor file: `0x7DDAE`). In the vendor firmware the OSD option "Backlight
   sensor" rewrites PWM0 from the light-sensor ADC (`FF09`) on every loop and overrides VCP 0x10 while it is on (the
   option is removed here).

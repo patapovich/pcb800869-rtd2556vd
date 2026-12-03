@@ -21,6 +21,7 @@ included: make your own backup and work from it.
 | [input_fixed.asm](input_fixed.asm) | 1:2671, from 1:BDB2 | a fixed input (HDMI / USB-C) is no longer switched by cable events ([../docs/usb-c.md](../docs/usb-c.md)) |
 | [input_icon.asm](input_icon.asm) | 1:2686, from 1:D4CE | Input page icon on Auto when auto scan is on |
 | [menu_fastopen_v4.asm](menu_fastopen_v4.asm) | 1:26AE, from 1:A07A | menu opens at once while searching, without signal, or in fake power saving |
+| [messages_menu.lst](messages_menu.lst) (listing) | 1:7E03, hooks 1:6C5A, 1:79E7, 1:79CB, 1:FFE2 | Other → Messages Off/On for the input-name / no-signal messages |
 | [backlight_pwm.lst](backlight_pwm.lst) (listing) | ISR in all banks, 25D7 in banks 2/3/7, 3:FF00, 8:7180, 8:7200, 1:FFC0 | software PWM on the backlight enable, brightness = backlight, coalesced saves ([../docs/backlight-adapter.md](../docs/backlight-adapter.md)) |
 
 Writing: build the 4 KB sector from your own current flash content, then

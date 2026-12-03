@@ -119,6 +119,12 @@ applied on this board:
 
 On signal loss the panel now just goes dark; the power-saving sequence itself runs as before.
 
+**Now switchable:** the Other page's Language row is a "Messages" Off/On setting (`D9C9` bit 7). The three sites
+call checks instead of skipping: 1:79E7 `LCALL CHKIN` / `JNC 7A5F` (menu closed and Messages on), 1:79CB
+`LCALL PSMSG` (shows message 8 when on), and the No Signal / No Cable tail (1:7973 → the menu-key hook 1:FFE2)
+`LCALL NSMSG` (7A75 when on, 7A78 when off). Code at 1:7E03, where the language list used to start; see
+[osd-menu.md](osd-menu.md) and [../patches/PATCHES.md](../patches/PATCHES.md).
+
 ## Power saving and PWM
 
 The power-action dispatcher (vendor 5:A28A, jump table 5:A29E) drives `ScalerMcuPwmControl`: action 2 turns PWM0 on,

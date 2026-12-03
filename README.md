@@ -27,8 +27,8 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
   → [docs/ddc-i2c.md](docs/ddc-i2c.md)
 - **Firmware map** of the board build and the vendor file: GPIO, PWM, power actions, DDC/CI VCP table,
   OSD settings bytes, aspect-ratio modes, no-support checks, EDID location. → [docs/firmware.md](docs/firmware.md)
-- **The "HDMI" input-name message is hidden** with a one-byte patch (flash `0x179EF`), written over DDC ISP
-  with the flash's block protection handled. → [docs/firmware.md](docs/firmware.md),
+- **The "HDMI" input-name message is hidden** (first with a one-byte patch at flash `0x179EF`, now switchable
+  with the new Other → Messages setting), written over DDC ISP with the flash's block protection handled. → [docs/firmware.md](docs/firmware.md),
   [docs/ddc-i2c.md](docs/ddc-i2c.md)
 - **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares. Audio was
   removed from both EDIDs. → [docs/edid.md](docs/edid.md)
@@ -36,7 +36,8 @@ Everything here was done over the HDMI cable (DDC bus) from the Pi, without open
   blank (e.g. 1080p with 1500 lines); side bars always work. A patched **Aspect Full / Auto** setting picks what
   fits. → [docs/aspect-ratio.md](docs/aspect-ratio.md)
 - **OSD menu reworked**: unused rows and the Audio page removed, hidden Aspect and Auto Select rows enabled,
-  Sharpness shown as −2 … 2 with a pixel-exact 0, the menu works without a picture, DCR forced off.
+  Sharpness shown as −2 … 2 with a pixel-exact 0, the menu works without a picture, DCR forced off, and a
+  Messages Off/On setting (in place of Language) for the input-name and no-signal messages.
   → [docs/osd-menu.md](docs/osd-menu.md)
 - **USB-C**: the board has two USB-C sockets ("TYPEC" for video, "5V IN" for power only). A hidden DP 1.1 default
   and a USB 3 preference limited Windows to 1600×1200; two getter patches give HBR2 and four lanes, so 2048×1536 @
