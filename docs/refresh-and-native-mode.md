@@ -173,6 +173,12 @@ with no moire, so the image is truly 1:1.
 - **Framebuffer size cap:** without `max_framebuffer_width/height` the firmware gave a 1920×1280 framebuffer
   (scaled by the Pi, so not 1:1).
 - **Kiosk apps** that power HDMI down when idle (`vcgencmd display_power 0`) make every mode look "dead" in a test.
+- **60 Hz drops the signal under load:** with the 60 Hz / 197 MHz timing, a kiosk that copies a full 12.6 MB frame
+  into `/dev/fb0` (a cover-art change) made the converter lose the input for a few seconds (red LED, backlight off)
+  about every other change: most likely a Pi 3 scanout underflow. The same panel at **30 Hz** (same totals,
+  `... 30 0 98632800 1`, 46.4 kHz line rate) has not dropped since. For a mostly static picture 30 Hz shows no
+  difference. Before the backlight fix ([backlight-adapter.md](backlight-adapter.md)) these drops were easy to
+  miss, because the backlight stayed lit.
   Stop them and draw a pattern (`PI_STOP=... tools/pi/hz_pattern.sh`).
 - **Anything that paints a pre-rendered image into `/dev/fb0`** (boot splash, initramfs hooks) has to match the
   new framebuffer size.
