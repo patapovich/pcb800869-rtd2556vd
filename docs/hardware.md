@@ -40,8 +40,23 @@ Firmware cross-check (raw scan for `MOV DPTR,#04xx`, the DDR controller page: `S
 | Laser Bear (LBI) firmware and its tool's temp dump | RL6432 | 23–24 |
 | JBM55P9 `M.RT2556.51` | RL6432 | 25 |
 
-Every RL6432 image sets up DDR1, and no RL6492 image does. The Realtek SDK's RL6492 generation supports embedded
-memory, but this part does not have it.
+Every RL6432 image sets up DDR1, and no RL6492 image does. The Realtek SDK allows three RL6492 memory builds (none,
+1M×16 SDRAM, 4M×16 DDR1 one die). The choice is compile-time only; no eFuse or ID field tells them apart.
+
+**Hardware check on this board** (`tools/rtd_isp_memtest.py`, `tools/rtd_isp_regs.py`, over DDC ISP; every value
+restored afterwards):
+
+| registers | write/read test |
+|---|---|
+| P0_06, P0_0D (dummy) | writable: page-0 access works |
+| P0_F5–FE (MPLL, the memory clock PLL) | ignore writes, read 00 |
+| P4_00–0B (DDR pad / PHY control) | writable (reset value P4_00 = 0E) |
+| P4_A0–BF (memory controller core: timing, refresh, MCU access) | ignore writes, read 00 |
+
+Following the SDK's DDR1 bring-up (MPLL 220 MHz, power enable, system initial, control reset), the controller
+never leaves reset (P4_B5 bit 0 stays 0). The MCU read-write check with an RX IEN phase sweep (0–127) reads only
+zeros. The SDRAM path uses the same MPLL and page-4 controller. So on this RTD2556VD the memory clock and
+controller are not usable: there is no frame buffer in practice, whatever is in the package.
 
 **Consequences:**
 - **No frame-rate conversion:** the panel always runs at the input refresh rate. See
