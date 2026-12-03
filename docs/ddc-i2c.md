@@ -47,7 +47,10 @@ MCU_CLOCK_CONTROL`).
 | read from ADDR | `64/65/66 = (ADDR − 1)` (the data port pre-increments), `6A = 03`, read `70` once (dummy), then read `70` continuously (per 64 KB) |
 | leave ISP / restart the MCU | `EE = 02` |
 
-`tools/rtd_isp_read.py` implements exactly this and never issues erase or program commands.
+`tools/rtd_isp_read.py` implements exactly this and never issues erase or program commands. 1 MB takes about
+140 s at 100 kHz, and the display is dark meanwhile. Two full reads of this board were byte-identical. The protocol
+was learned from [naorunaoru/rtdflash](https://github.com/naorunaoru/rtdflash) (MIT), which also implements sector
+erase and page program for an RTD2795.
 
 ## ISP (0x4A): writing one sector
 
@@ -69,10 +72,7 @@ WP pin low. The firmware itself does the same unprotect / reprotect dance for it
 (`ScalerFlashWREN` 4:2DE0, `ScalerFlashErasePage` 4:E29E, `ScalerFlashWRDis` 4:AE65 in the board build).
 The tool refuses unless the flash ID is `5E 60 14`, the protection clears, and the sector equals ORIG. It verifies
 after programming, rewrites ORIG on a mismatch, and always restores SR1/SR2 and the WP pin.
-Check every register value against your own chip before you use it on another board. 1 MB takes about
-140 s at 100 kHz, and the display is dark meanwhile. Two full reads of this board were byte-identical. The protocol
-was learned from [naorunaoru/rtdflash](https://github.com/naorunaoru/rtdflash) (MIT), which also implements sector
-erase and page program for an RTD2795.
+Check every register value against your own chip before you use it on another board.
 
 ## Debug I2C (0x35)
 
