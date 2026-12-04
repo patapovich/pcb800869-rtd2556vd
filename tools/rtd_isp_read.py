@@ -83,6 +83,8 @@ def jedec(b):
         if not (b.r(0x60)[0] & 0x01):
             break
         time.sleep(0.001)
+    else:
+        raise RuntimeError('JEDEC ID command did not finish')
     return bytes(b.r(0x67 + i)[0] for i in range(3))
 
 

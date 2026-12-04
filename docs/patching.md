@@ -57,17 +57,22 @@ number.
    from the EDID). A feature that others need is
    added automatically (`messages` needs `menu` and `backlight`, `menu` needs `sharpness`). Only the full set was
    tested on hardware. The output is `out/patched.bin` (the patched first 576 KB of the flash),
-   `out/sectors/` (one pair of 4 KB files per changed sector) and `out/README.txt`.
+   `out/sectors/` (one pair of 4 KB files per changed sector) and `out/README.txt`. `out` holds your firmware: keep
+   it private like the backup. Use a new folder for every build; the patcher refuses a folder that already holds
+   sectors, because `patch-set` writes every pair it finds there.
 
 5. **Write them:** `python3 tools/rtd_isp_write.py -b 2 patch-set out/sectors`
    It first reads every sector and writes nothing unless each one still holds the original (or already the new)
-   content. Then it writes and verifies the sectors in one session (a few seconds per sector) and restarts the
-   scaler once at the end. It always restores the flash's block protection.
+   content. Then it writes and verifies the sectors in one session (a few seconds per sector), new code into free
+   space first, and restarts the scaler once at the end. It always restores the flash's block protection.
 
 6. **To undo:** `python3 tools/rtd_isp_write.py -b 2 patch-set out/sectors --revert`
 
-If a write fails, the tool restores that sector, stops, and lists what was already written. Run the same command
-again to continue, or with `--revert` to go back. Do not power the board off in between.
+If a write fails (a verify mismatch or an I2C error), the tool writes the original content back into that sector and
+every sector it wrote before it, so the board is either fully patched or unchanged, and then restarts the scaler. If
+a sector cannot be restored either, the scaler is left in ISP mode and not restarted: keep the board powered and the
+cable connected, and run the same command again (it rewrites a sector whose write was interrupted). Do not power the
+board off in between.
 
 ## After patching
 

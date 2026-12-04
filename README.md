@@ -71,6 +71,8 @@ the end.
    ```
 
 **To undo**, keep the `out` folder and run `python3 tools/rtd_isp_write.py -b 2 patch-set out/sectors --revert`.
+Like the backup, `out` holds your firmware: keep it private. If a write fails, the tool puts the original content
+back, so the board is either fully patched or unchanged.
 
 Step-by-step guide with troubleshooting: [docs/patching.md](docs/patching.md). How it all works:
 [docs/README.md](docs/README.md).

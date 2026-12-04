@@ -51,12 +51,18 @@ def groups_of(m, features):
 
 def apply(m, img, groups):
     """Apply groups in manifest order. Returns (changed, already, problems) per group.
-    An edit whose bytes a later selected group rewrites counts as already done when it matches neither its old nor
-    its new bytes (a backup that already holds the later group); the later edit then decides."""
+    An edit that matches neither its old nor its new bytes counts as already done when a later selected group rewrites
+    some of its bytes (a backup that already holds the later group) and every byte no later group touches equals the
+    new bytes; the later edits then decide the rest."""
     later = []
     for i, g in enumerate(groups):
         for e in m['groups'][g]:
             later.append((i, e['offset'], e['offset'] + e['length']))
+
+    def later_covered(i, o, n):
+        """Offsets in [o, o+n) that an edit of a later selected group rewrites."""
+        return {a for j, s, t in later if j > i and s < o + n and o < t for a in range(max(s, o), min(t, o + n))}
+
     report = {}
     for i, g in enumerate(groups):
         new_n = done_n = 0
@@ -70,7 +76,8 @@ def apply(m, img, groups):
             elif sha(cur) == e['sha256_old']:
                 img[o:o + n] = new
                 new_n += 1
-            elif any(j > i and s < o + n and o < t for j, s, t in later):
+            elif later_covered(i, o, n) and all(cur[a - o] == new[a - o] for a in range(o, o + n)
+                                                if a not in later_covered(i, o, n)):
                 done_n += 1
             else:
                 bad.append(o)
@@ -139,7 +146,16 @@ def cmd_build(m, path, outdir, features, exclude):
         for g, offs in bad.items():
             print('  group %s: %d edits do not match, first at 0x%05X' % (g, len(offs), offs[0]))
         sys.exit('this backup does not match the firmware these patches were made for; nothing written')
-    os.makedirs(os.path.join(outdir, 'sectors'), exist_ok=True)
+    full = bytearray(base)
+    apply(m, full, m['group_order'])
+    untested = sha(full) != m['all_features_sha256']
+    sdir = os.path.join(outdir, 'sectors')
+    if os.path.isdir(sdir) and os.listdir(sdir):
+        # patch-set writes every pair in the folder: old pairs would be written too, and they are what
+        # --revert needs to undo an earlier build that is already on the board
+        sys.exit('%s is not empty (an earlier build?): use a new OUTDIR. Keep the old one if it was written to the '
+                 'board; its pairs undo it (patch-set --revert).' % sdir)
+    os.makedirs(sdir, exist_ok=True)
     open(os.path.join(outdir, 'patched.bin'), 'wb').write(img)
     sectors = []
     for s in range(0, len(img), SECTOR):
@@ -149,12 +165,19 @@ def cmd_build(m, path, outdir, features, exclude):
             open(os.path.join(outdir, 'sectors', 'sector_%05x_orig.bin' % s), 'wb').write(base[s:s + SECTOR])
     lines = ['features: ' + ', '.join(f['id'] for f in m['features'] if f['id'] in sel),
              'backup sha256: ' + sha(base), 'patched sha256: ' + sha(img),
-             'tested combination: ' + ('yes' if sha(img) == m['all_features_sha256'] else 'no (a subset)'),
+             'tested combination: ' + ('yes' if sha(img) == m['all_features_sha256'] else
+                                       'no: the backup differs from the tested firmware outside the patched bytes'
+                                       if untested else 'no (a subset)'),
              'changed sectors (%d): %s' % (len(sectors), ' '.join('%05X' % s for s in sectors)), '',
              'write:  python3 tools/rtd_isp_write.py patch-set %s' % os.path.join(outdir, 'sectors'),
              'undo:   python3 tools/rtd_isp_write.py patch-set %s --revert' % os.path.join(outdir, 'sectors')]
     open(os.path.join(outdir, 'README.txt'), 'w').write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
+    if untested:
+        print('\nWARNING: with all features applied this backup does not give the image tested on hardware, so the\n'
+              'firmware differs somewhere outside the patched bytes (another build, or per-board data). The new code\n'
+              'calls vendor routines at fixed addresses: write only if you can restore the backup with an SPI programmer.')
+    print('\n%s holds your firmware (patched.bin, the _orig sectors): keep it private like the backup.' % outdir)
 
 
 def main():

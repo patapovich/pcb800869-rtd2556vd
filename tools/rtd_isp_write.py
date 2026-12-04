@@ -13,13 +13,18 @@ follows naorunaoru/rtdflash (MIT). In ISP mode the I2C sub-address is the FFxx l
   unprotect-test                      WP pin high, clear block protection, read back, restore
                                       SR1/SR2 and WP; touches no data
   patch SECTOR NEW.bin ORIG.bin       erase + program one sector; refuses unless the flash sector
-                                      equals ORIG.bin; verifies; on any mismatch rewrites ORIG.bin;
-                                      always restores the original status registers and WP
+                                      equals ORIG.bin; verifies; on a verify mismatch or an error rewrites
+                                      ORIG.bin; always restores the original status registers and WP
   patch-set DIR [--revert]            every sector_XXXXX_new.bin / sector_XXXXX_orig.bin pair in DIR, in one ISP
                                       session: first checks that each flash sector equals ORIG (or already NEW)
-                                      and writes nothing otherwise; then writes and verifies them in address order;
-                                      stops at the first failure (that sector is restored); the MCU restarts only
-                                      at the end. --revert swaps NEW and ORIG (undo a set)
+                                      and writes nothing otherwise; then writes and verifies them, sectors that
+                                      only fill erased (FF) bytes first; on a failure it writes ORIG back to
+                                      every sector written so far (all or nothing); the MCU restarts only at the
+                                      end. --revert swaps NEW and ORIG (undo a set)
+
+If a sector cannot be put back to a known state (a write and every restore failed), the scaler is LEFT IN ISP MODE
+and the MCU is not restarted: keep the board powered and run the same command again. A sector that holds only FF
+bytes and bytes of the content being written (an interrupted write) is accepted and rewritten.
 
 The flash write-protect pin is MCU GPIO FE02 (pin 29, 0 = protected), reached in ISP mode through
 the scaler indirect port (F4 = register, F5 = data; register 9F selects the page).
@@ -108,6 +113,8 @@ def erase_sector(b, addr):
         if not (b.r(0x60)[0] & 1):
             break
         time.sleep(0.001)
+    else:
+        raise RuntimeError('sector erase command did not finish')
     wait_wip(b)
 
 
@@ -142,6 +149,49 @@ def write_sector(b, addr, data):
     return read(b, addr, SECTOR)
 
 
+def interrupted(cur, data):
+    """True if cur can be the result of an erase + partial program of data: every byte is FF or data's byte."""
+    return all(c == 0xFF or c == d for c, d in zip(cur, data))
+
+
+def sector_state(cur, new, orig):
+    if cur == new:
+        return 'new'
+    if cur == orig:
+        return 'orig'
+    if interrupted(cur, new) or interrupted(cur, orig):
+        return 'interrupted'
+    return 'other'
+
+
+def fills_only(new, orig):
+    """True if every changed byte was FF (code put into erased space, nothing the old firmware runs changes)."""
+    return all(o == 0xFF for n, o in zip(new, orig) if n != o)
+
+
+def write_checked(b, addr, data, tries=1):
+    """Write data to a sector and read it back. Returns True when the flash holds data; never raises for flash
+    or bus errors (they are printed)."""
+    for t in range(tries):
+        try:
+            got = write_sector(b, addr, data)
+            if got == data:
+                return True
+            bad = [i for i in range(SECTOR) if got[i] != data[i]]
+            print('  VERIFY FAIL at 0x%06X: %d bytes differ (first +0x%03X)' % (addr, len(bad), bad[0]))
+        except (Exception, KeyboardInterrupt) as e:
+            print('  WRITE ERROR at 0x%06X: %s' % (addr, e or type(e).__name__))
+    return False
+
+
+def put_back(b, addr, orig):
+    """Write ORIG to a sector, three tries. Returns True on success."""
+    print('  restoring 0x%06X ...' % addr, flush=True)
+    ok = write_checked(b, addr, orig, tries=3)
+    print('  RESTORE', 'PASS' if ok else 'FAIL')
+    return ok
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('-b', '--bus', type=int, default=2)
@@ -149,7 +199,9 @@ def main():
     p.add_argument('args', nargs='*')
     p.add_argument('--revert', action='store_true', help='patch-set: write ORIG where the flash holds NEW')
     a = p.parse_args()
-    b = Bus(a.bus)
+    nargs = {'status': 0, 'unprotect-test': 0, 'patch': 3, 'patch-set': 1}[a.cmd]
+    if len(a.args) != nargs:
+        p.error('%s takes %d argument(s): see the usage at the top of this file' % (a.cmd, nargs))
     pairs = []
     if a.cmd == 'patch-set':
         d = a.args[0]
@@ -159,11 +211,14 @@ def main():
                 continue
             addr = int(m.group(1), 16)
             new = open(os.path.join(d, f), 'rb').read()
-            orig = open(os.path.join(d, 'sector_%s_orig.bin' % m.group(1)), 'rb').read()
+            of = os.path.join(d, 'sector_%s_orig.bin' % m.group(1))
+            if not os.path.exists(of):
+                sys.exit('%s has no matching %s' % (f, os.path.basename(of)))
+            orig = open(of, 'rb').read()
             if addr % SECTOR or len(new) != SECTOR or len(orig) != SECTOR:
                 sys.exit('%s: sector address must be 4 KB aligned and both files exactly 4096 bytes' % f)
             pairs.append((addr, orig, new) if a.revert else (addr, new, orig))
-        pairs.sort()
+        pairs.sort(key=lambda x: (not fills_only(x[1], x[2]), x[0]))   # new code into free space first, hooks after
         if not pairs:
             sys.exit('no sector_XXXXX_new.bin / _orig.bin pairs in ' + d)
         print('%d sectors: %s' % (len(pairs), ' '.join('%05X' % x[0] for x in pairs)))
@@ -174,6 +229,8 @@ def main():
             sys.exit('sector address must be 4 KB aligned and both files exactly 4096 bytes')
         print('new  sha256', hashlib.sha256(new).hexdigest())
         print('orig sha256', hashlib.sha256(orig).hexdigest())
+    b = Bus(a.bus)
+    keep_isp = []                                   # sectors in an unknown state: do not restart the MCU
     enter_isp(b)
     try:
         jid = jedec(b)
@@ -191,13 +248,16 @@ def main():
             todo = []
             for addr, new, orig in pairs:
                 cur = read(b, addr, SECTOR)
-                if cur == new:
+                st = sector_state(cur, new, orig)
+                if st == 'new':
                     print('  %05X already NEW' % addr)
-                elif cur == orig:
-                    todo.append((addr, new, orig))
-                else:
+                    continue
+                if st == 'interrupted':
+                    print('  %05X holds an interrupted write: it will be rewritten' % addr)
+                elif st == 'other':
                     sys.exit('  %05X differs from both ORIG and NEW (%s): nothing written'
                              % (addr, hashlib.sha256(cur).hexdigest()[:16]))
+                todo.append((addr, new, orig))
             if not todo:
                 print('every sector already holds NEW; nothing to do')
                 return
@@ -212,54 +272,80 @@ def main():
             if a.cmd == 'unprotect-test':
                 return
             if a.cmd == 'patch-set':
-                do_patch_set(b, todo)
+                ok = do_patch_set(b, todo, keep_isp)
             else:
-                do_patch(b, addr, new, orig)
+                ok = do_patch(b, int(a.args[0], 0), new, orig, keep_isp)
         finally:
-            wrsr(b, sr1, sr2)
-            r1, r2 = rdsr(b, 0x05), rdsr(b, 0x35)
-            wp_set(b, wp0)
-            print('protection restored: SR1 %02X SR2 %02X (%s), WP %02X' % (
-                r1, r2, 'OK' if (r1, r2) == (sr1, sr2) else 'MISMATCH', wp_get(b)))
+            restore_protection(b, sr1, sr2, wp0)
+        if not ok:
+            sys.exit(1)
     finally:
-        resume(b)
+        if keep_isp:
+            print('\nSECTOR(S) %s HOLD NEITHER ORIG NOR NEW. The scaler is left in ISP mode and the MCU is not restarted.\n'
+                  'Keep the board powered and the cable connected, and run the same command again: it rewrites an\n'
+                  'interrupted sector. Last resort: write your backup with an SPI programmer.'
+                  % ' '.join('%05X' % x for x in keep_isp))
+        else:
+            resume(b)
 
 
-def do_patch_set(b, todo):
+def restore_protection(b, sr1, sr2, wp0):
+    """Put back the status registers and the WP pin; each step is tried even if an earlier one fails."""
+    r1 = r2 = None
+    try:
+        wrsr(b, sr1, sr2)
+        r1, r2 = rdsr(b, 0x05), rdsr(b, 0x35)
+    except Exception as e:
+        print('could not restore SR1/SR2: %s' % e)
+    try:
+        wp_set(b, wp0)
+        wp = '%02X' % wp_get(b)
+    except Exception as e:
+        wp = 'not restored (%s)' % e
+    print('protection restored: SR1 %s SR2 %s (%s), WP %s' % (
+        '--' if r1 is None else '%02X' % r1, '--' if r2 is None else '%02X' % r2,
+        'OK' if (r1, r2) == (sr1, sr2) else 'MISMATCH', wp))
+
+
+def do_patch_set(b, todo, keep_isp):
+    """Write every sector; on a failure put ORIG back into the failed sector and every sector written before it
+    (newest first), so the board is either fully patched or unchanged. Returns True on success."""
+    done = []
     for n, (addr, new, orig) in enumerate(todo):
         print('writing sector 0x%06X (%d/%d) ...' % (addr, n + 1, len(todo)), flush=True)
-        got = write_sector(b, addr, new)
-        if got == new:
+        if write_checked(b, addr, new):
             print('  VERIFY PASS')
+            done.append((addr, orig))
             continue
-        bad = [i for i in range(SECTOR) if got[i] != new[i]]
-        print('  VERIFY FAIL: %d bytes differ (first +0x%03X); restoring ORIG' % (len(bad), bad[0]))
-        got = write_sector(b, addr, orig)
-        print('  RESTORE', 'PASS' if got == orig else 'FAIL - keep the backup, use an SPI programmer')
-        done = [x[0] for x in todo[:n]]
-        print('stopped. Written before the failure: %s. Run the same command again to continue, or with --revert '
-              'to undo them.' % (' '.join('%05X' % x for x in done) or 'none'))
-        sys.exit(1)
+        print('sector 0x%06X failed: putting ORIG back into it and the %d sector(s) written before it' % (addr, len(done)))
+        for x, o in [(addr, orig)] + done[::-1]:
+            if not put_back(b, x, o):
+                keep_isp.append(x)
+        if keep_isp:
+            return False
+        print('stopped: the flash holds the original content again (nothing changed).')
+        return False
     print('ALL %d SECTORS VERIFIED' % len(todo))
+    return True
 
 
-def do_patch(b, addr, new, orig):
-    if True:
-        cur = read(b, addr, SECTOR)
-        if cur == new:
-            print('sector already contains NEW; nothing to do'); return
-        if cur != orig:
-            sys.exit('flash sector differs from ORIG (%s), refusing' % hashlib.sha256(cur).hexdigest())
-        print('writing sector 0x%06X ...' % addr)
-        got = write_sector(b, addr, new)
-        if got == new:
-            print('VERIFY PASS')
-            return
-        bad = [i for i in range(SECTOR) if got[i] != new[i]]
-        print('VERIFY FAIL: %d bytes differ (first +0x%03X); restoring ORIG' % (len(bad), bad[0]))
-        got = write_sector(b, addr, orig)
-        print('RESTORE', 'PASS' if got == orig else 'FAIL - keep the backup, use an SPI programmer')
-        sys.exit(1)
+def do_patch(b, addr, new, orig, keep_isp):
+    cur = read(b, addr, SECTOR)
+    st = sector_state(cur, new, orig)
+    if st == 'new':
+        print('sector already contains NEW; nothing to do')
+        return True
+    if st == 'other':
+        sys.exit('flash sector differs from ORIG (%s), refusing' % hashlib.sha256(cur).hexdigest())
+    if st == 'interrupted':
+        print('sector holds an interrupted write: it will be rewritten')
+    print('writing sector 0x%06X ...' % addr)
+    if write_checked(b, addr, new):
+        print('VERIFY PASS')
+        return True
+    if not put_back(b, addr, orig):
+        keep_isp.append(addr)
+    return False
 
 
 if __name__ == '__main__':
