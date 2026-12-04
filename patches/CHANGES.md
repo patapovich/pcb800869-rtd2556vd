@@ -25,7 +25,9 @@ details: [PATCHES.md](PATCHES.md).
   before going active is 20 ms instead of 100 ms, and the HDMI packet-detect wait 70 ms instead of 130 ms (only
   deep-colour sources need the longer wait at low frame rates). The picture is back about 0.9 s sooner (measured at
   30 Hz); a brief flash while the clock changes is possible.
-- Panel power-on delays as in the LBI firmware for the same panel: T1 50 → 10 ms, T3 600 → 100 ms, T6 1100 → 600 ms.
+- Panel power-on and power-off delays per the LP097QX1 datasheet: picture → backlight 200 ms (stock 600 ms), HPD
+  wait up to 200 ms, backlight off → video off 200 ms (stock 20 ms), panel off time 600 ms (stock 1100 ms), power → link
+  10 ms.
   Background:
   [../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md).
 

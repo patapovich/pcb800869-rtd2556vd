@@ -113,15 +113,19 @@ re-enabled and T3 runs before the backlight comes back.
 The LBI firmware for RTD2556T boards with the same LP097QX1 panel is built from the same vendor code; the functions
 are the same, only the delays differ:
 
-| delay | this board, stock | LBI | patched (`panel`) | where |
-|---|---|---|---|---|
-| T1 panel power → link | 50 ms | 10 ms | 10 ms | 7:FE5A |
-| T2 | 100 ms | 100 ms | 100 ms | |
-| T3 picture → backlight (delay after a mode change, timer after panel power-on) | 600 ms | 100 ms | 100 ms | 7:FE68, 2:D0C9 |
-| T4 / T5 power-off steps | 20 / 40 ms | 20 / 40 ms | unchanged | |
-| T6 panel off → on again | 1100 ms | 600 ms | 600 ms | 2:D110 |
+| delay (Realtek) | this board, stock | LBI | patched (`panel`) | LP097QX1 datasheet (Table 6, LGD numbering) | where |
+|---|---|---|---|---|---|
+| T1 panel power → PHY / HPD wait | 50 ms | 10 ms | 10 ms | T1 VCC rise 0.5–10 ms | 7:FE5A |
+| T2 HPD wait (ends when HPD is high) | 100 ms | 100 ms | 200 ms | T2 VCC → HPD ≤ 200 ms | 7:FE61 |
+| T3 picture → backlight (delay after a mode change, timer after panel power-on) | 600 ms | 100 ms | 200 ms | T8 ≥ 200 ms | 7:FE68, 2:D0C9 |
+| T4 backlight off → video off | 20 ms | 20 ms | 200 ms | T9 ≥ 200 ms | 7:FE6F |
+| T5 | 40 ms | 40 ms | 40 ms | | |
+| T6 panel off → on again | 1100 ms | 600 ms | 600 ms | T6 ≥ 500 ms | 2:D110 |
 | wait before active | 100 ms | 100 ms | 20 ms | 3:E93B |
 | HDMI packet-detect wait | 130 ms | 130 ms | 70 ms | 3:AA7B |
+
+The patched panel delays follow the panel datasheet; LBI's 100 ms T3 is shorter than the datasheet's T8. They only
+run when the panel is powered on or off (start, power saving), not on a mode change.
 
 The HDMI detection timers (130 ms packet detect, 45 ms video detect, 0.5 / 1 / 2 s judge and search timers) are the
 same in both firmwares, and so is the 90 ms frame-wait timeout (`_TIMER_WAIT_EVENT_TIMEOUT`, unchanged).

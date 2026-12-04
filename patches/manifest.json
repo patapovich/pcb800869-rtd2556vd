@@ -2380,7 +2380,7 @@
     "offset": 184522,
     "length": 1,
     "sha256_old": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
-    "new": "64"
+    "new": "c8"
    },
    {
     "offset": 184524,
@@ -2437,16 +2437,28 @@
     "new": "0a"
    },
    {
+    "offset": 523874,
+    "length": 1,
+    "sha256_old": "18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4",
+    "new": "c8"
+   },
+   {
     "offset": 523881,
     "length": 1,
     "sha256_old": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
-    "new": "64"
+    "new": "c8"
    },
    {
     "offset": 523883,
     "length": 1,
     "sha256_old": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
     "new": "00"
+   },
+   {
+    "offset": 523888,
+    "length": 1,
+    "sha256_old": "83891d7fe85c33e52c8b4e5814c92fb6a3b9467299200538a6babaa8b452d879",
+    "new": "c8"
    }
   ],
   "keypad": [
@@ -2601,7 +2613,7 @@
    ],
    "requires": [],
    "default": true,
-   "description": "Faster picture after a mode change (about 0.85 s sooner at 30 Hz): the panel stays powered and the backlight stays on through a mode change (the stock firmware power-cycled the eDP panel on every change: T4, T5, T6, T1, T2, link training, T3); the wait before going active is 20 ms instead of 100 ms and the HDMI packet-detect wait 70 ms instead of 130 ms (3 frames at 43 Hz and up; only deep-colour sources depend on it). Panel power-on delays as in the LBI firmware for the same panel: T1 50 -> 10 ms, T3 600 -> 100 ms, T6 1100 -> 600 ms."
+   "description": "Faster picture after a mode change (about 0.85 s sooner at 30 Hz): the panel stays powered and the backlight stays on through a mode change (the stock firmware power-cycled the eDP panel on every change: T4, T5, T6, T1, T2, link training, T3); the wait before going active is 20 ms instead of 100 ms and the HDMI packet-detect wait 70 ms instead of 130 ms (3 frames at 43 Hz and up; only deep-colour sources depend on it). Panel power-on and power-off delays per the LP097QX1 datasheet: video -> backlight 200 ms (stock 600), HPD wait up to 200 ms (stock 100), backlight off -> video off 200 ms (stock 20), panel off time 600 ms (stock 1100), power -> link 10 ms (stock 50)."
   },
   {
    "id": "messages",
@@ -2616,5 +2628,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "dfebd43f5a851d1f9e4b4ee10e08d86f43fd81dd46c4f5f3a8f112cb7cf851be"
+ "all_features_sha256": "b89ce23172d9fcf6e7f4e532e942f881ec346acbfaa9873c37c8195c4969f159"
 }

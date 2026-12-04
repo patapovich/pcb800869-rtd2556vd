@@ -599,3 +599,15 @@ extension checksum adjusted.
 | `0x25958` | 2:5958 | `2a` | `62` |
 | `0x259F3` | 2:59F3 | `38` | `00` |
 | `0x25A58` | 2:5A58 | `2a` | `62` |
+
+## Panel delays per the LP097QX1 datasheet
+
+On top of the LBI values above: T3 (picture → backlight, LGD T8 ≥ 200 ms) 100 → 200 ms, T2 (HPD wait, LGD T2 ≤ 200 ms)
+100 → 200 ms, T4 (backlight off → video off, LGD T9 ≥ 200 ms) 20 → 200 ms.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x7FE62` | 7:FE62 | `64` | `c8` |
+| `0x7FE69` | 7:FE69 | `64` | `c8` |
+| `0x7FE70` | 7:FE70 | `14` | `c8` |
+| `0x2D0CA` | 2:D0CA | `64` | `c8` |
