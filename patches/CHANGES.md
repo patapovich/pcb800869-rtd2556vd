@@ -86,7 +86,8 @@ details: [PATCHES.md](PATCHES.md).
 ## backlight: dimming and off
 
 - The board's own PWM output reaches no pin in this build, so the patch switches the backlight enable (pin 79) as a
-  software PWM at about 341 Hz.
+  software PWM: 1.9 kHz over most of the range, 667–819 Hz at the dimmest steps (short pulses there flicker at a
+  higher frequency), 478 Hz at 98–99 %.
 - Picture → Brightness, the "+" quick adjust and DDC/CI VCP 0x10 all set the **backlight**, on a perceptually even
   curve from 13/255 to full. The digital picture brightness stays neutral.
 - Brightness changes are saved about 1.5 s after the last change, once, with the backlight held steady while the

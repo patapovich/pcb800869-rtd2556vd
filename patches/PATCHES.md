@@ -450,8 +450,8 @@ Brightness/contrast saves coalesced, BL_EN held during saves (main-loop dispatch
 | `0x1FE47` | 1:FE47 | `78 dc` | `ff c0` |
 | `0x1FFC0` | 1:FFC0 | `ff ff ff ff ff ff` | `90 26 6b 02 02 04` |
 
-The PWM period factor K (84, about 341 Hz) is the immediate of the two `MOV B,#K` at 2631 and 2642
-in banks 2, 3 and 7. The duty table at 3:FF4A (101 bytes, percent → duty /255):
+The PWM period factor K (84, about 341 Hz) was the immediate of the two `MOV B,#K` at 2631 and 2642
+in banks 2, 3 and 7 (now a table, see "Variable PWM frequency" below). The duty table at 3:FF4A (101 bytes, percent → duty /255):
 13 14 14 15 16 17 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 34 35 36 38 39 40 42 43 45 46 48 49 51 53 54 56 58 60
 62 63 65 67 69 71 73 76 78 80 82 84 87 89 91 94 96 99 102 104 107 110 112 115 118 121 124 127 130 133 136 139 143 146
 149 153 156 160 163 167 170 174 178 182 185 189 193 197 201 206 210 214 218 223 227 232 236 241 245 250 255.
@@ -633,3 +633,32 @@ cleared (3:D78A).
 | flash | bank:addr | old | new |
 |---|---|---|---|
 | `0x3D767` | 3:D767 | `60 21` | `80 21` |
+
+## Variable PWM frequency
+
+The reload calculation (x:262F in banks 2, 3 and 7) took K = 84 for every duty. `MOV B,#54h` at x:2631 and x:2642
+now call `GETK` / `GETK2`, which take K from a 16-entry table by duty >> 4 (ON pulse ≥ 75 µs, OFF ≥ 41 µs, else
+1.91 kHz). Source: [pwm_var.asm](pwm_var.asm), 36 bytes per bank.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x22631` | 2:2631 | `75 f0 54` | `12 26 b8` |
+| `0x22642` | 2:2642 | `75 f0 54` | `12 26 c6` |
+| `0x226A8` | 2:26A8 | `36 bytes` | `36 bytes of code/data (see sources)` |
+| `0x32631` | 3:2631 | `75 f0 54` | `12 26 c1` |
+| `0x32642` | 3:2642 | `75 f0 54` | `12 26 cf` |
+| `0x326B1` | 3:26B1 | `36 bytes` | `36 bytes of code/data (see sources)` |
+| `0x72631` | 7:2631 | `75 f0 54` | `12 26 7b` |
+| `0x72642` | 7:2642 | `75 f0 54` | `12 26 89` |
+| `0x7266B` | 7:266B | `36 bytes` | `36 bytes of code/data (see sources)` |
+
+## Auto / Full: smaller window instead of No Support
+
+The auto-aspect exit `LJMP DONE` (8:7032) jumps to `NDONE` (8:75C0): a full-height window whose output line rate is
+above 101.0 kHz is shrunk to the largest height the frame sync can show, same shape, centred. Source:
+[aspect_fix.asm](aspect_fix.asm).
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x87033` | 8:7033 | `71 2c` | `75 c0` |
+| `0x875C0` | 8:75C0 | `203 bytes` | `203 bytes of code (see sources)` |

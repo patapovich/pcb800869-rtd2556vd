@@ -15,6 +15,7 @@ included: make your own backup and work from it.
 | source | location | purpose |
 |---|---|---|
 | [auto_aspect.asm](auto_aspect.asm) | 8:7000, from 7:FC32 | Aspect Full / Auto ([../docs/aspect-ratio.md](../docs/aspect-ratio.md)) |
+| [aspect_fix.asm](aspect_fix.asm) | 8:75C0, from 8:7032 | Auto / Full: a full-height window that is too fast for the panel is shown smaller instead of No Support |
 | [aspect_modes.asm](aspect_modes.asm) | 8:7400, from 8:700D; text 2:266B | Aspect 16:9 / 5:4 / 1:1, Auto when the timing cannot show them |
 | [keyscan.asm](keyscan.asm), [keyscan_threshold.asm](keyscan_threshold.asm) | 2:FF00, 2:FF90, from 2:E4F6 | keypad scan and debounce ([../docs/keypad.md](../docs/keypad.md)) |
 | [menu_nosignal.asm](menu_nosignal.asm) | 1:FF00 (tail at 1:FFD9) | menu key and power saving ([../docs/osd-menu.md](../docs/osd-menu.md)) |
@@ -29,6 +30,7 @@ included: make your own backup and work from it.
 | [led_setting_bank1.asm](led_setting_bank1.asm), [led_setting_bank7.asm](led_setting_bank7.asm) | 1:7E53 (state 0x3A, hooks 1:6C02, 1:6C5A), 7:FF2F from 7:FF26 | Other → LED Off/On; brightness changes keep the Messages bit |
 | [quick_adjust.asm](quick_adjust.asm) | 1:FFC6 from 1:A0E5 | rocker + / − with the menu closed adjusts the brightness on the first press, repeat while held |
 | – (bytes only) | 7:FE5A, 7:FE61, 7:FE68, 7:FE6F, 2:D0C9, 2:D110, 3:E5F1, 3:E93A, 2:F119, 3:EFB5, 3:AA7B, 2:F252, 5:DDF9, 3:C572, 5:ECDC, 3:D767 | panel power-sequence delays per the panel datasheet, four frame waits and the interlace double check skipped, panel and backlight kept on through a mode change, 20 ms active wait, 70 ms HDMI packet-detect wait ([../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md)) |
+| [pwm_var.asm](pwm_var.asm) | 2:26A8, 3:26B1, 7:266B, from x:2631 / x:2642 | variable software-PWM frequency (K table by duty) |
 | [backlight_pwm.lst](backlight_pwm.lst) (listing) | ISR in all banks, 25D7 in banks 2/3/7, 3:FF00, 8:7180, 8:7200, 1:FFC0 | software PWM on the backlight enable, brightness = backlight, coalesced saves ([../docs/backlight-adapter.md](../docs/backlight-adapter.md)) |
 
 Writing: build the 4 KB sector from your own current flash content, then

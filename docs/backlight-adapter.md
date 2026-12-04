@@ -5,7 +5,8 @@
 - As fitted, the adapter's boost converter takes its enable from a net that sits at 5 V all the time, so the
   backlight stays lit in power saving. **Bridging R4** makes it follow the board's backlight enable (BL_EN).
 - No scaler pin carries a PWM signal to the adapter on this board build, so the firmware brightness never changed
-  the backlight. **Dimming is now done in firmware**: Timer1 switches BL_EN as a software PWM (about 341 Hz).
+  the backlight. **Dimming is now done in firmware**: Timer1 switches BL_EN as a software PWM (1.9 kHz over most
+  of the range, 667–819 Hz at the dimmest steps).
 - The OSD Brightness row, the "+" quick adjust and DDC/CI VCP 0x10 all set the backlight, on a perceptually even
   curve. The digital (picture) brightness stays neutral.
 
@@ -53,8 +54,8 @@ The firmware sets Timer1 to mode 1 but never starts it. The patch uses it:
 
 - **Interrupt:** toggles BL_EN (`FE23`, pin 79, active low) and loads `TL1/TH1` with the ON or OFF time for the
   phase that starts. The ON/OFF reloads are computed when the duty changes, not in the interrupt. The timer counts
-  at 7.309 MHz (87.7 MHz MCU clock / 12; Timer2's 1 ms tick is 7309 counts). Period = 255 × K counts, K = 84,
-  about 341 Hz.
+  at 7.309 MHz (87.7 MHz MCU clock / 12; Timer2's 1 ms tick is 7309 counts). Period = 255 × K counts, with K
+  from a table by duty (below).
 - **Where it lives:** the code area 0x0000–0x26E0 is repeated in every one of the nine banks, and an interrupt
   runs in whatever bank is active, so the interrupt code must be in all nine. It uses the unused Timer1 stub
   (0x00C7), the free bytes between the vectors and padding at 0x1EF2. The library (start, stop, reload
@@ -72,7 +73,21 @@ Things that broke on the way:
 - **The Timer1 interrupt must clear `TF1` itself.** Without it, the interrupt re-entered continuously.
 - **Latency jitter.** At 1 kHz the lowest duties flickered: the ON time is only about 50 µs, and other interrupts
   and code-cache misses move the edges by tens of µs. Timer1 runs at high priority (re-asserted every period,
-  because USB/Type-C code rewrites the priority register), and 341 Hz was the best compromise.
+  because USB/Type-C code rewrites the priority register), and 341 Hz was the first compromise.
+- **Variable frequency.** The jitter only matters when a pulse is short. The reload calculation now takes K from a
+  16-entry table by duty: the ON pulse is at least 75 µs and the OFF pulse at least 41 µs, otherwise K = 15
+  (1.91 kHz). On hardware the dimmest steps flickered at 1.91 kHz with ON pulses of 55 µs (16 %) and stopped at 64 µs
+  (20 %). No flicker was seen with the table ([../patches/pwm_var.asm](../patches/pwm_var.asm)).
+
+  | brightness | duty /255 | frequency |
+  |---|---|---|
+  | 0–2 % | 13–15 | 667 Hz |
+  | about 3–18 % | 16–31 | 819 Hz |
+  | about 19–28 % | 32–47 | 1.59 kHz |
+  | about 28–95 % | 48–223 | 1.91 kHz |
+  | 96–97 % | 224–239 | 1.51 kHz |
+  | 98–99 % | 240–250 | 478 Hz |
+  | 100 % | 255 | steady (no PWM) |
 - **Flash saves stall the MCU.** While the settings are written to flash (status-register writes, program, erase),
   no interrupt runs and BL_EN freezes in its current state, which showed as bright or dark blinks after every
   change. The brightness/contrast save is now made once, about 1.5 s after the last change, and BL_EN is held in

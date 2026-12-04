@@ -21,7 +21,7 @@ adapter.
 - **Backlight off and dimming.** As fitted, the YKLZJB-V2 adapter enables its boost converter from a net that is
   always at 5 V, so the backlight never went off; one solder bridge (R4) makes it follow the scaler's backlight
   enable. No scaler pin carries PWM to the adapter in this build, so dimming is a firmware software PWM on the
-  enable pin (Timer1, about 341 Hz). The OSD Brightness and DDC/CI VCP 0x10 now set the backlight on a perceptually
+  enable pin (Timer1, 1.9 kHz over most of the range). The OSD Brightness and DDC/CI VCP 0x10 now set the backlight on a perceptually
   even curve. → [backlight-adapter.md](backlight-adapter.md)
 - **The scaler answers on the HDMI DDC bus**: DDC/CI (including the MCCS timing report, useful as a remote
   "what is the scaler doing" probe) and the ISP port, which reads the whole SPI flash.

@@ -87,3 +87,16 @@ Vtotal 1500 gives the same letterbox as Auto; its use is 4:3 sources with a long
 The routine is [`patches/aspect_modes.asm`](../patches/aspect_modes.asm) (446 bytes at 8:7400, reached from the
 auto-aspect routine at 8:700D). It was run in [`patches/emu8051.py`](../patches/emu8051.py) on 22 timings (each mode,
 the fallbacks, Auto and Full unchanged) before flashing, and then tested on hardware.
+
+## Patched firmware: full-height windows that are too fast
+
+Auto and Full fill the panel height for 4:3, 5:4 and narrower inputs (pillarbox or stretch). With a long vertical
+blank the output line rate of such a window is above the panel limit (for example 1280×1024 with 1300 lines at 78 kHz
+needs 117 kHz at full height), and the firmware ended in "No Support". The window is now shrunk to the largest height
+the line-buffer frame sync can show (the same checks as 16:9 / 5:4 / 1:1 above), keeping its shape and centred:
+1280×1024 at 78 kHz is shown as 1764×1324 in Full and 1652×1324 in Auto. Inputs that fit are unchanged.
+
+[`patches/aspect_fix.asm`](../patches/aspect_fix.asm) (203 bytes at 8:75C0, from the auto-aspect exit 8:7032) was
+run in the emulator on 11 timings plus the 22 of the aspect modes, and tested on hardware with a Raspberry Pi in that
+1280×1024 / 78 kHz mode: frame sync, window 1764×1324 (Full), picture centred.
+

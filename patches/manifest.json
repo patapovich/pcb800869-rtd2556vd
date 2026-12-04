@@ -156,13 +156,13 @@
     "offset": 140783,
     "length": 72,
     "sha256_old": "51cfa32fece0135f38198da2529e7c6a0c1f53747984d55705077b7f6920cc76",
-    "new": "4ae0f460051226518004c2abc28e90fe23e4f0d0f0d0d022c0f0ef12262f90dd0ae0540764037015eff4600820ab0e1226518009c2abc28e90fe23e4f0d0f022c0e075f054a4f490"
+    "new": "4ae0f460051226518004c2abc28e90fe23e4f0d0f0d0d022c0f0ef12262f90dd0ae0540764037015eff4600820ab0e1226518009c2abc28e90fe23e4f0d0f022c0e01226b8a4f490"
    },
    {
     "offset": 140856,
     "length": 16,
     "sha256_old": "5ac6a5945f16500911219129984ba8b387a06f24fe383ce4e81a73294065461b",
-    "new": "4df0a3e5f0f4f0d0e0f475f054a4f490"
+    "new": "4df0a3e5f0f4f0d0e0f41226c6a4f490"
    },
    {
     "offset": 140873,
@@ -175,6 +175,12 @@
     "length": 20,
     "sha256_old": "9a8dcd3f9ff7aa3114e141f03c12989d363ea81fd74c02eea63c5f41489cb17a",
     "new": "4de0f58ba3e0f58dc28f90fe23e4f0d28ed2ab22"
+   },
+   {
+    "offset": 140968,
+    "length": 36,
+    "sha256_old": "c38236f1e6d5ba2e8616b0c8a115bf8bf0814ddae740ac6cbea93d063417cd0e",
+    "new": "2b23120f0f0f0f0f0f0f0f0f0f0f133cc0e09026a8c4540f93f5f0d0e022f41226b8f422"
    },
    {
     "offset": 184548,
@@ -276,13 +282,13 @@
     "offset": 206319,
     "length": 72,
     "sha256_old": "51cfa32fece0135f38198da2529e7c6a0c1f53747984d55705077b7f6920cc76",
-    "new": "4ae0f460051226518004c2abc28e90fe23e4f0d0f0d0d022c0f0ef12262f90dd0ae0540764037015eff4600820ab0e1226518009c2abc28e90fe23e4f0d0f022c0e075f054a4f490"
+    "new": "4ae0f460051226518004c2abc28e90fe23e4f0d0f0d0d022c0f0ef12262f90dd0ae0540764037015eff4600820ab0e1226518009c2abc28e90fe23e4f0d0f022c0e01226c1a4f490"
    },
    {
     "offset": 206392,
     "length": 16,
     "sha256_old": "5ac6a5945f16500911219129984ba8b387a06f24fe383ce4e81a73294065461b",
-    "new": "4df0a3e5f0f4f0d0e0f475f054a4f490"
+    "new": "4df0a3e5f0f4f0d0e0f41226cfa4f490"
    },
    {
     "offset": 206409,
@@ -325,6 +331,12 @@
     "length": 7,
     "sha256_old": "adaac4b55ddb3a6ab09d09b3b1e43850b9e5ae838a9460152bf064e3ee61ae6a",
     "new": "c59078dc0201e0"
+   },
+   {
+    "offset": 206513,
+    "length": 36,
+    "sha256_old": "c38236f1e6d5ba2e8616b0c8a115bf8bf0814ddae740ac6cbea93d063417cd0e",
+    "new": "2b23120f0f0f0f0f0f0f0f0f0f0f133cc0e09026b1c4540f93f5f0d0e022f41226c1f422"
    },
    {
     "offset": 253308,
@@ -618,13 +630,13 @@
     "offset": 468463,
     "length": 72,
     "sha256_old": "51cfa32fece0135f38198da2529e7c6a0c1f53747984d55705077b7f6920cc76",
-    "new": "4ae0f460051226518004c2abc28e90fe23e4f0d0f0d0d022c0f0ef12262f90dd0ae0540764037015eff4600820ab0e1226518009c2abc28e90fe23e4f0d0f022c0e075f054a4f490"
+    "new": "4ae0f460051226518004c2abc28e90fe23e4f0d0f0d0d022c0f0ef12262f90dd0ae0540764037015eff4600820ab0e1226518009c2abc28e90fe23e4f0d0f022c0e012267ba4f490"
    },
    {
     "offset": 468536,
     "length": 16,
     "sha256_old": "5ac6a5945f16500911219129984ba8b387a06f24fe383ce4e81a73294065461b",
-    "new": "4df0a3e5f0f4f0d0e0f475f054a4f490"
+    "new": "4df0a3e5f0f4f0d0e0f4122689a4f490"
    },
    {
     "offset": 468553,
@@ -634,9 +646,9 @@
    },
    {
     "offset": 468567,
-    "length": 20,
-    "sha256_old": "9a8dcd3f9ff7aa3114e141f03c12989d363ea81fd74c02eea63c5f41489cb17a",
-    "new": "4de0f58ba3e0f58dc28f90fe23e4f0d28ed2ab22"
+    "length": 56,
+    "sha256_old": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+    "new": "4de0f58ba3e0f58dc28f90fe23e4f0d28ed2ab222b23120f0f0f0f0f0f0f0f0f0f0f133cc0e090266bc4540f93f5f0d0e022f412267bf422"
    },
    {
     "offset": 513941,
@@ -1442,7 +1454,7 @@
     "offset": 552960,
     "length": 127,
     "sha256_old": "67341bf96ebc543506d0ef5c98288263306e5454b082aba87e881d54c007fba7",
-    "new": "90d9d4e054076010b40102800b02740050037f00227f0122e8c0e0e9c0e0eac0e0ebc0e0ecc0e0edc0e0eec0e0c0f012703602712c2290da2be0b408f8a3e070f490da35e0b406eda3e070e990da21e0fca3e0fdc3ed9441ec940240d890da15e0faa3e0fbc3eb9480ea940240c7edfeecfd7c007f0012714612715aef54fc"
+    "new": "90d9d4e054076010b40102800b02740050037f00227f0122e8c0e0e9c0e0eac0e0ebc0e0ecc0e0edc0e0eec0e0c0f01270360275c02290da2be0b408f8a3e070f490da35e0b406eda3e070e990da21e0fca3e0fdc3ed9441ec940240d890da15e0faa3e0fbc3eb9480ea940240c7edfeecfd7c007f0012714612715aef54fc"
    },
    {
     "offset": 553088,
@@ -1485,6 +1497,24 @@
     "length": 15,
     "sha256_old": "b31089763d9003ea03c8955b45acbf4d41d7316c1c0cfdd6847e05b5901cad73",
     "new": "ee3afeed3400fdec3400fcd5f0e322"
+   },
+   {
+    "offset": 554432,
+    "length": 87,
+    "sha256_old": "8dd81634146ea4c2c199bdc3b5bafb5a456758e7b2ab2836550e51ea1c626568",
+    "new": "1275c702712c2290da35e0b406f8a3e070f490da10e0540470ec90ddf67406f0a3e4f090da1112757dec4d7009c3ef94f3ee940340d07a037bf290da21e0f8a3e0f912759890da11e0faa3e0fb12715aec4d70b2ef54fc"
+   },
+   {
+    "offset": 554520,
+    "length": 57,
+    "sha256_old": "6eaa0abf8d7eda3e157692f5191a59bc08196ac193f6ac3bdde2af54214f2240",
+    "new": "ee7005ef54c060a6c3ee940650a090ddf6eef0a3eff012750e40012290da2be0faa3e0fb90ddf6e0f8a3e0f91275987a067b0012715aef54fc"
+   },
+   {
+    "offset": 554578,
+    "length": 57,
+    "sha256_old": "6eaa0abf8d7eda3e157692f5191a59bc08196ac193f6ac3bdde2af54214f2240",
+    "new": "90da2ce0c39f54fcf990da2be09ec313f8e913f990da2ae029f090da29e038f090da2beef0a3eff090ddf6e0faa3e0fb7e0690da331274e422"
    }
   ],
   "msghide": [
@@ -2559,7 +2589,7 @@
    ],
    "requires": [],
    "default": true,
-   "description": "Other > Aspect selectable: Full / Auto / 16:9 / 5:4 / 1:1. Auto keeps the picture shape (letterbox only where the input timing allows it); 16:9, 5:4 and 1:1 (unscaled, centred) are used only when the line-buffer frame sync can show them, otherwise Auto."
+   "description": "Other > Aspect selectable: Full / Auto / 16:9 / 5:4 / 1:1. Auto keeps the picture shape (letterbox only where the input timing allows it); 16:9, 5:4 and 1:1 (unscaled, centred) are used only when the line-buffer frame sync can show them, otherwise Auto. A full-height window the panel cannot run fast enough for is shown smaller instead of No Support."
   },
   {
    "id": "sharpness",
@@ -2634,7 +2664,7 @@
    ],
    "requires": [],
    "default": true,
-   "description": "Backlight dimming in firmware: software PWM on the backlight enable (pin 79, about 341 Hz); OSD Brightness, the + quick adjust and DDC/CI VCP 0x10 set the backlight on a perceptual curve; digital brightness neutral; brightness saves coalesced; DDC/CI brightness not saved. Needs an adapter whose boost enable follows BL_EN (YKLZJB-V2: bridge R4)."
+   "description": "Backlight dimming in firmware: software PWM on the backlight enable (pin 79, 1.9 kHz over most of the range, 667-819 Hz at the dimmest steps); OSD Brightness, the + quick adjust and DDC/CI VCP 0x10 set the backlight on a perceptual curve; digital brightness neutral; brightness saves coalesced; DDC/CI brightness not saved. Needs an adapter whose boost enable follows BL_EN (YKLZJB-V2: bridge R4)."
   },
   {
    "id": "panel",
@@ -2658,5 +2688,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "251d59e9cc2c54c02a28dc2748258948b4026f69395a2ebcfc1607c9e9302be0"
+ "all_features_sha256": "f4f9fb522da9eb1ba3a3eafdaeeaad6473267da741ad0262354c315a6e680ccf"
 }
