@@ -150,12 +150,18 @@ packet-detect delay, 8 frame waits to measure the mode, about 17 frame waits to 
 picture. The frame waits take half as long at 60 Hz. While there is no input the setup also runs into the 90 ms
 frame-wait timeout a few times (about 300 ms), which only matters when the signal is back sooner.
 
+Four of the display-setting frame waits (`ScalerTimerWaitForEvent(_EVENT_DEN_STOP)` before loading the scaling
+coefficients, a colour adjustment, the highlight window and one more table, at 2:F252, 5:DDF9, 3:C572, 5:ECDC) only
+keep the load out of the visible frame; the patch skips them (four frames). No tearing was seen. The rest of the frame
+waits measure the mode (8), fine-tune the D-clock for the line-buffer frame sync (8) and check the first line (4).
+
 Measured with the Raspberry Pi switching its HDMI output off and on (`vcgencmd display_power`, 2048×1536 at 30 Hz)
 while polling the DDC/CI timing report every 47 ms: the scaler does not answer while the firmware is in a blocking
 step, so the end of the last unanswered stretch marks the backlight coming on. It ended 1.86 s after the signal
 returned with the stock delays (7 runs, 1857–1865 ms), 1.31–1.45 s with the LBI delays (6 runs; also after a 10 s
 outage in which the panel switched off), 1.26–1.42 s with the backlight kept on and the 20 ms wait (5 runs) and
-0.96–1.05 s with the panel kept powered as well (5 runs): about 0.85 s sooner than stock. The rest is the scaler finding and setting up the mode; at 60 Hz the
+0.96–1.05 s with the panel kept powered as well (5 runs) and 0.79–0.84 s without the four frame waits (6 runs): about
+1 s sooner than stock. The rest is the scaler finding and setting up the mode; at 60 Hz the
 frame waits in that setup take half as long as at 30 Hz.
 
 ## VRR: what limits it

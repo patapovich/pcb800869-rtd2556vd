@@ -26,7 +26,7 @@ adapter.
 - **The scaler answers on the HDMI DDC bus**: DDC/CI (including the MCCS timing report, useful as a remote
   "what is the scaler doing" probe) and the ISP port, which reads the whole SPI flash.
   → [ddc-i2c.md](ddc-i2c.md)
-- **About 0.85 s faster picture after a mode change.** The firmware is built without the SDK's fast panel sequence:
+- **About 1 s faster picture after a mode change.** The firmware is built without the SDK's fast panel sequence:
   it switched the eDP panel off and on again on every mode change, then held the backlight off for 600 ms more. The
   patch keeps the panel and backlight on through a mode change and uses the LBI panel delays for power-on.
   → [refresh-and-native-mode.md](refresh-and-native-mode.md)

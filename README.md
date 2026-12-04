@@ -24,7 +24,7 @@ open anything, and one command restores the original firmware.
 - **A clean screen:** no "HDMI" or "No Signal" pop-ups (Other → Messages turns them back on), and front LEDs
   you can switch off (Other → LED).
 - **Brightness on the rocker:** + / − change it on the first press and keep going while held.
-- **Faster picture after a mode change:** about 0.85 s sooner; the panel is no longer switched off and on.
+- **Faster picture after a mode change:** about 1 s sooner; the panel is no longer switched off and on.
 - **Reliable menu key**, and a **tidy menu** that opens even without a signal.
 - **EDID tuned for the panel:** a stable native timing.
 

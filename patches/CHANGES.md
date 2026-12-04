@@ -22,9 +22,10 @@ details: [PATCHES.md](PATCHES.md).
 
 - The panel stays powered and the backlight stays on through a mode change: the stock firmware switched the eDP
   panel off and on again on every change and waited 600 ms after the new picture before the backlight. The wait
-  before going active is 20 ms instead of 100 ms, and the HDMI packet-detect wait 70 ms instead of 130 ms (only
-  deep-colour sources need the longer wait at low frame rates). The picture is back about 0.9 s sooner (measured at
-  30 Hz); a brief flash while the clock changes is possible.
+  before going active is 20 ms instead of 100 ms, the HDMI packet-detect wait 70 ms instead of 130 ms (only
+  deep-colour sources need the longer wait at low frame rates), and four frame waits that only hide table loads are
+  skipped. The picture is back about 1 s sooner (measured at 30 Hz: 0.8 s instead of 1.86 s); a brief flash while the
+  clock changes is possible.
 - Panel power-on and power-off delays per the LP097QX1 datasheet: picture → backlight 200 ms (stock 600 ms), HPD
   wait up to 200 ms, backlight off → video off 200 ms (stock 20 ms), panel off time 600 ms (stock 1100 ms), power → link
   10 ms.

@@ -611,3 +611,15 @@ On top of the LBI values above: T3 (picture → backlight, LGD T8 ≥ 200 ms) 10
 | `0x7FE69` | 7:FE69 | `64` | `c8` |
 | `0x7FE70` | 7:FE70 | `14` | `c8` |
 | `0x2D0CA` | 2:D0CA | `64` | `c8` |
+
+## Four frame waits skipped in the display setting
+
+`MOV R7,#20h; LCALL 06F0` (`ScalerTimerWaitForEvent(_EVENT_DEN_STOP)`) → `MOV R7,#20h; SETB C; NOP; NOP` (the wait's
+"event seen" result). They only kept a table load out of the visible frame.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x2F254` | 2:F254 | `12 06 f0` | `d3 00 00` |
+| `0x5DDFB` | 5:DDFB | `12 06 f0` | `d3 00 00` |
+| `0x3C574` | 3:C574 | `12 06 f0` | `d3 00 00` |
+| `0x5ECDE` | 5:ECDE | `12 06 f0` | `d3 00 00` |
