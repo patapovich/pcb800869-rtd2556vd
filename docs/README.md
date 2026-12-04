@@ -80,7 +80,8 @@ The reverse-engineering pipeline (Ghidra headless + Python) is in [`analysis/`](
 ## Not included
 
 - **Firmware images and flash dumps.** The vendor code is not ours to publish, and a full flash dump
-  contains the board's HDCP keys. Make your own backup with `rtd_isp_read.py`; the patcher works on it.
+  contains the vendor firmware and its HDCP 1.4 key (Realtek's SDK sample key, the same in every firmware we
+  have checked, not a per-board key). Make your own backup with `rtd_isp_read.py`; the patcher works on it.
 - **Realtek SDK sources, reference builds and datasheets.** They are vendor documents. The notes give only
   the facts needed (register names, pin functions, ordering-table entries).
 

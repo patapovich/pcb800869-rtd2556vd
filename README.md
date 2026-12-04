@@ -35,8 +35,8 @@ Details of each change: [patches/CHANGES.md](patches/CHANGES.md).
 panel): [bridge R4](docs/images/yklzjb-v2-r4-bridge.jpg).
 
 **Safe by design.** The repository contains no firmware, only the changed bytes and a fingerprint (SHA-256) of the
-original bytes. The patcher works on a backup of your own board, so your board keeps its own HDCP keys. It refuses
-any other firmware build before anything is written, verifies every write, and can undo everything.
+original bytes. The patcher works on a backup of your own board, so the rest of the flash (settings, EDID) stays as
+it is. It refuses any other firmware build before anything is written, verifies every write, and can undo everything.
 
 ## How to install
 
@@ -51,8 +51,8 @@ the end.
    git clone https://github.com/patapovich/pcb800869-rtd2556vd
    cd pcb800869-rtd2556vd
    ```
-2. **Back up the flash**, twice, and compare the copies (about 2.5 minutes per read). Keep the backup private: it
-   contains your board's HDCP keys.
+2. **Back up the flash**, twice, and compare the copies (about 2.5 minutes per read). Keep the backup to yourself: it
+   contains the vendor firmware and its HDCP key.
    ```
    python3 tools/rtd_isp_read.py -b 2 read 0 0x100000 backup.bin
    python3 tools/rtd_isp_read.py -b 2 read 0 0x100000 backup2.bin

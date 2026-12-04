@@ -39,7 +39,7 @@ number.
    cmp backup1.bin backup2.bin && echo identical
    ```
 
-   Keep this backup private: it contains your board's HDCP keys. It is also your way back to the original firmware.
+   Keep this backup to yourself: it contains the vendor firmware and its HDCP key. It is also your way back to the original firmware.
 
 2. **See what the patches change:** `python3 tools/rtd_patcher.py list`
 
