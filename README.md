@@ -18,7 +18,8 @@ open anything, and one command restores the original firmware.
 - **More video modes:** anything from 23 to 60 Hz, including 1080p 24/30/50 and 720p50. The stock firmware rejects
   them with "No Support".
 - **Pixel-exact picture:** at Sharpness 0 a native input is shown pixel for pixel, without sharpening or blur.
-- **Aspect ratio Full or Auto.** Auto keeps the picture's proportions when the input timing allows it.
+- **Aspect ratio Full, Auto, 16:9, 5:4 or 1:1.** Auto keeps the picture's proportions; 16:9, 5:4 and 1:1 (pixel for
+  pixel) are used when the input timing allows them, otherwise Auto.
 - **Input selection that sticks:** plugging in a cable no longer switches inputs. Auto is there when you want it.
 - **A clean screen:** no "HDMI" or "No Signal" pop-ups (Other → Messages turns them back on), and front LEDs
   you can switch off (Other → LED).

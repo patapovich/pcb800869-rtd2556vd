@@ -10,10 +10,12 @@ details: [PATCHES.md](PATCHES.md).
   720p50 and similar). The floor is 50 MHz now; the panel itself shows these modes cleanly.
 - eDP MSA ignore. Background: [../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md).
 
-## aspect: Aspect Full / Auto
+## aspect: Aspect Full / Auto / 16:9 / 5:4 / 1:1
 
 - Other → Aspect can be selected: **Full** stretches to the panel, **Auto** keeps the picture's shape where the
   input timing allows it (side bars always, top/bottom bars only with a long vertical blank).
+- **16:9** (letterbox), **5:4** (side bars) and **1:1** (unscaled, centred) are shown when the input timing allows
+  them; otherwise the setting acts as Auto instead of asking for a window the panel cannot show.
   Background: [../docs/aspect-ratio.md](../docs/aspect-ratio.md).
 
 ## sharpness: Sharpness −2 … 2

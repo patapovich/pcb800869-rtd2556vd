@@ -58,3 +58,32 @@ reached from 7:FC32 through the bank-8 call stub). It edits the output window li
 FULL, so `UserCommonAdjustAspectRatio` changes nothing more. It was run in an 8051 emulator
 ([`patches/emu8051.py`](../patches/emu8051.py)) on the cases above before flashing; the results matched the
 windows the stock firmware programs for its own 16:9 and 5:4 modes.
+
+## Patched firmware: 16:9, 5:4 and 1:1
+
+The list has the vendor's five values again: Full, Auto, **16:9** (value 2; the vendor's "4:3" text, which equalled
+Full on this panel, now reads "16:9"), **5:4** (3) and **1:1** (4). Values 5–7 act as Auto.
+
+| value | window (2048×1536 panel) | used when |
+|---|---|---|
+| 16:9 | 2048×1152, bars top and bottom | the letterbox frame sync fits (below) |
+| 5:4 | 1920×1536, bars at the sides | line rate and blank time fit (side bars do not change the line count) |
+| 1:1 | the input size, unscaled and centred | the input is 64×64 … 2048×1536, not interlaced, and the frame sync fits |
+
+A mode that cannot be shown falls back to Auto instead of "No Support", so the menu stays reachable. The checks:
+
+```
+DVtotal    = input Vtotal × window height / input picture height   ≥ 1553 (window shorter than 1536)
+line rate  = input HFreq  × window height / input picture height   ≤ 101.0 kHz (panel clock about 216 MHz)
+blank time = (DVtotal − 1536) / line rate                          ≤ 2.0 ms
+```
+
+The blank-time limit comes from the panel: a vertical blank of 1.84 ms shows a picture, 2.67 ms goes black. So 1:1
+needs a source with a long vertical blank, as letterbox does: 1920×1080 with Vtotal 1560 (187.2 MHz) gives a centred
+1920×1080 picture, while 1080p60 CEA (Vtotal 1125) falls back to Auto (full screen). 16:9 on a 1080p source with
+Vtotal 1500 gives the same letterbox as Auto; its use is 4:3 sources with a long blank (e.g. 1600×1200 with Vtotal
+1650) shown as 16:9.
+
+The routine is [`patches/aspect_modes.asm`](../patches/aspect_modes.asm) (446 bytes at 8:7400, reached from the
+auto-aspect routine at 8:700D). It was run in [`patches/emu8051.py`](../patches/emu8051.py) on 22 timings (each mode,
+the fallbacks, Auto and Full unchanged) before flashing, and then tested on hardware.

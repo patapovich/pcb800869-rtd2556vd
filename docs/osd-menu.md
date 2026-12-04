@@ -11,8 +11,8 @@
   helpers 1:417D / 1:4560 / 1:4181 fill them and 1:11A0 (bank 2 2:879C) draws. **The text lookup is a jump table at
   2:8126 (indices 0x00–0x6D)**, not the generic pointer table at 2:5641. Selected indices: `00` Picture, `02` Color,
   `04` Input, `05` Audio, `06` Other, `0A` Brightness, `0B` Contrast, `0C` Sharpness, `17` Temperature, `18` Eco,
-  `1C` Hue, `1D` Saturation, `1F` Aspect, `22` DCR, `2C` Auto Select, `51` Off, `52` On, `5B` Full, `5C` 16:9,
-  `61` Backlight Sensor, `62` Exit, `63` Return, `64` TypecCharge (now "Power to USB-C"), `67` TypeC (now "USB-C"), `68` HDMI,
+  `1C` Hue, `1D` Saturation, `1F` Aspect, `22` DCR, `2C` Auto Select, `51` Off, `52` On, `5B` Full,
+  `5C` 16:9 (now "Auto"), `5D` 4:3 (now "16:9"), `61` Backlight Sensor, `62` Exit, `63` Return, `64` TypecCharge (now "Power to USB-C"), `67` TypeC (now "USB-C"), `68` HDMI,
   `36` Language (now "Messages"), `53` the language names (copies 0/1 now "Off" / "On "), `32` Reset. Each text holds 12 language copies
   separated by `FF`.
 - Font: 74 glyphs at 6:26E1, 27 bytes each, in the order of the SDK font table: `01` space, `08` "-", `0B`–`14`
@@ -22,9 +22,8 @@
   language, `D9C9` bit 7 Messages and bit 6 LED off (patched; `D9C9` is the first word of the OSD user data, saved with event
   message `0x0D`).
 - Free space used by the patches: bank 1 `FF00–FFFB`, `25D7–263C` (its copy of the common area) and `7E03–7EF6` (the
-  dead language-list code), bank 7 `FF00–FF43`, bank 2
-  `FF00–FF9E` and `FFC0–FFCE`, bank 8 `7000–7179`. XDATA `DDFE` (above the highest referenced byte `DDC7`) holds a
-  flag.
+  dead language-list code), bank 7 `FF00–FF43`, bank 2 `FF00–FF9E`, `FFC0–FFCE` and `266B–26A6` (the "16:9" text),
+  bank 8 `7000–7179` and `7400–75BD`. XDATA `DDFE` (above the highest referenced byte `DDC7`) holds a flag.
 
 Mode states (`SysModeGetModeState`, via C:0F4E): 3 active, 4 no support, 5 no signal, 6 power saving.
 `SysPowerGetPowerStatus` (C:0342): 2 normal, 3 saving. "No signal" with the cable connected ends in **fake** power
@@ -40,7 +39,7 @@ All of them are in [../patches/PATCHES.md](../patches/PATCHES.md) with sources i
 | Picture: Brightness, Contrast, Sharpness, Return | Eco and DCR rows removed; Sharpness and Return moved up (labels, value positions, row frames, arrows, navigation, adjust highlight) |
 | DCR forced off | the OSD state 0 handler clears `D9D4` bit 4 on every pass; DCR is the vendor's backlight-PWM modulation by picture content |
 | Color: Temperature, Hue, Saturation, Return | Backlight Sensor row removed, Return moved up; the sensor's ADC→PWM loop (1:FE49) never runs |
-| Other: Aspect selectable | navigation stops on the row, normal colours, value list shows Full and Auto ([aspect-ratio.md](aspect-ratio.md)) |
+| Other: Aspect selectable | navigation stops on the row, normal colours, value list Full, Auto, 16:9, 5:4, 1:1 ([aspect-ratio.md](aspect-ratio.md)) |
 | Input: USB-C, HDMI, Auto, Return | the vendor's hidden Auto Select row (state 0x25) shown with a short "Auto" label; HDMI / USB-C are fixed ports again: the no-signal / no-cable events no longer switch the source to auto scan (with the cable unplugged the stock firmware jumped to the empty Type-C input and stayed there), and the vendor's "last plugged input wins" routine (1:F436 → 1:BDB2, driven by the HDMI 5 V pin `FE05` and the Type-C state) only runs in Auto and no longer turns Auto into a fixed port. The selection icon sits on Auto when auto scan is on (before, it marked the active port, so Auto looked like a fixed choice). Details in [usb-c.md](usb-c.md) |
 | Other: "Power to USB-C" | the vendor's "TypecCharge" row renamed; On lets the board become the power source of a USB-C device ([usb-c.md](usb-c.md)) |
 | LED | while the menu is open the red states (search, power saving) show the active colour; `UserInterfaceKeyPadLedControl` 7:DF78 keeps the requested state in `DDFD` and the OSD dispatcher (1:74DF) re-applies it when the menu opens or closes |

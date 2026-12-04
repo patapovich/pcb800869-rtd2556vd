@@ -15,6 +15,7 @@ included: make your own backup and work from it.
 | source | location | purpose |
 |---|---|---|
 | [auto_aspect.asm](auto_aspect.asm) | 8:7000, from 7:FC32 | Aspect Full / Auto ([../docs/aspect-ratio.md](../docs/aspect-ratio.md)) |
+| [aspect_modes.asm](aspect_modes.asm) | 8:7400, from 8:700D; text 2:266B | Aspect 16:9 / 5:4 / 1:1, Auto when the timing cannot show them |
 | [keyscan.asm](keyscan.asm), [keyscan_threshold.asm](keyscan_threshold.asm) | 2:FF00, 2:FF90, from 2:E4F6 | keypad scan and debounce ([../docs/keypad.md](../docs/keypad.md)) |
 | [menu_nosignal.asm](menu_nosignal.asm) | 1:FF00 (tail at 1:FFD9) | menu key and power saving ([../docs/osd-menu.md](../docs/osd-menu.md)) |
 | [menu_fastopen.asm](menu_fastopen.asm) | 1:25D7, from 1:A07A | open the menu when the mode settles; DCR off |

@@ -34,8 +34,8 @@ adapter.
 - **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares. Audio was
   removed from both EDIDs. → [edid.md](edid.md)
 - **No frame buffer means no letterbox for standard timings**: bars at the top and bottom need a long input vertical
-  blank (e.g. 1080p with 1500 lines); side bars always work. A patched **Aspect Full / Auto** setting picks what
-  fits. → [aspect-ratio.md](aspect-ratio.md)
+  blank (e.g. 1080p with 1500 lines); side bars always work. A patched **Aspect** setting (Full, Auto, 16:9, 5:4,
+  1:1) picks what fits. → [aspect-ratio.md](aspect-ratio.md)
 - **OSD menu reworked**: unused rows and the Audio page removed, hidden Aspect and Auto Select rows enabled,
   Sharpness shown as −2 … 2 with a pixel-exact 0, the menu works without a picture, DCR forced off, and a
   Messages Off/On setting (in place of Language) for the input-name and no-signal messages.
