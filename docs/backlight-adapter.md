@@ -91,7 +91,15 @@ Things that broke on the way:
 - **Flash saves stall the MCU.** While the settings are written to flash (status-register writes, program, erase),
   no interrupt runs and BL_EN freezes in its current state, which showed as bright or dark blinks after every
   change. The brightness/contrast save is now made once, about 1.5 s after the last change, and BL_EN is held in
-  the state of the longer phase while it runs. One short dip remains after an adjustment.
+  the state of the longer phase while it runs.
+- **The remaining blink was the status-register writes.** A save only appends one 16-byte record to the settings area
+  (no erase: two saves changed 12 bytes at 0xBB8A0), but the vendor code lifts the flash block protection before it
+  and restores it after, with two non-volatile status-register writes of several ms each, and the MCU stalls through
+  them. Every status-register write now uses the vendor's SST path, `50h` + `01h`/`31h`
+  (bank 4, [../patches/PATCHES.md](../patches/PATCHES.md)): on the ZB25VQ80, `50h` is "Write Enable for Volatile
+  Status Register", so the change applies at once and is not stored. The saves still land (records appended,
+  checked by reading the flash), the non-volatile protection (SR1 `FC`) is unchanged and applies at every power-up,
+  and the blink is gone.
 
 ## Brightness is the backlight
 

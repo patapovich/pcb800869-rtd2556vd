@@ -453,6 +453,48 @@
     "new": "d2bbd083d082d0e032"
    },
    {
+    "offset": 324657,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
+    "offset": 324674,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
+    "offset": 325267,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
+    "offset": 325944,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
+    "offset": 325970,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
+    "offset": 326266,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
+    "offset": 326357,
+    "length": 3,
+    "sha256_old": "ccde51622c887a8de1e59726a9bb48c2ee3a6aecaa80f4749eba2e4450e5ea59",
+    "new": "000000"
+   },
+   {
     "offset": 327424,
     "length": 5,
     "sha256_old": "132369a3b7f24fa619785c4e2eee68855f5d46cbe0aaa19eadd0dbc2dd592c39",
@@ -2664,7 +2706,7 @@
    ],
    "requires": [],
    "default": true,
-   "description": "Backlight dimming in firmware: software PWM on the backlight enable (pin 79, 1.9 kHz over most of the range, 667-819 Hz at the dimmest steps); OSD Brightness, the + quick adjust and DDC/CI VCP 0x10 set the backlight on a perceptual curve; digital brightness neutral; brightness saves coalesced; DDC/CI brightness not saved. Needs an adapter whose boost enable follows BL_EN (YKLZJB-V2: bridge R4)."
+   "description": "Backlight dimming in firmware: software PWM on the backlight enable (pin 79, 1.9 kHz over most of the range, 667-819 Hz at the dimmest steps); OSD Brightness, the + quick adjust and DDC/CI VCP 0x10 set the backlight on a perceptual curve; digital brightness neutral; brightness saves coalesced and without the backlight blink (flash status register written volatile, 50h); DDC/CI brightness not saved. Needs an adapter whose boost enable follows BL_EN (YKLZJB-V2: bridge R4)."
   },
   {
    "id": "panel",
@@ -2688,5 +2730,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "f4f9fb522da9eb1ba3a3eafdaeeaad6473267da741ad0262354c315a6e680ccf"
+ "all_features_sha256": "e4d8c4b290af43b2233e8dc723bb6cb88ad47e9e305aeef6a26cfe16b5bd539f"
 }

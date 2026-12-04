@@ -90,8 +90,9 @@ details: [PATCHES.md](PATCHES.md).
   higher frequency), 478 Hz at 98–99 %.
 - Picture → Brightness, the "+" quick adjust and DDC/CI VCP 0x10 all set the **backlight**, on a perceptually even
   curve from 13/255 to full. The digital picture brightness stays neutral.
-- Brightness changes are saved about 1.5 s after the last change, once, with the backlight held steady while the
-  flash is written. DDC/CI brightness changes are not saved (a host re-sends them after power-up).
+- Brightness changes are saved about 1.5 s after the last change, once, without a blink: the flash status-register
+  writes around the save are volatile (they used to stall the MCU, and the backlight with it, for several ms).
+  DDC/CI brightness changes are not saved (a host re-sends them after power-up).
 - Needs an adapter whose boost converter follows the backlight enable. **YKLZJB-V2: bridge R4.** Without it the
   backlight stays on as before. Background: [../docs/backlight-adapter.md](../docs/backlight-adapter.md).
 

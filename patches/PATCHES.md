@@ -662,3 +662,19 @@ above 101.0 kHz is shrunk to the largest height the frame sync can show, same sh
 |---|---|---|---|
 | `0x87033` | 8:7033 | `71 2c` | `75 c0` |
 | `0x875C0` | 8:75C0 | `203 bytes` | `203 bytes of code (see sources)` |
+
+## Volatile status-register writes (no blink at settings saves)
+
+The seven `JNB 20h.7` (SST flag) branches of the vendor's status-register write functions in bank 4 are NOPed, so
+every write takes the EWSR path (`FF60` type `0x88` / `0x90`, opcode from `FF63` = `50h`): on the ZB25VQ80 a volatile
+status-register write.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x4F431` | 4:F431 | `30 07 05` | `00 00 00` |
+| `0x4F442` | 4:F442 | `30 07 05` | `00 00 00` |
+| `0x4F693` | 4:F693 | `30 07 05` | `00 00 00` |
+| `0x4F938` | 4:F938 | `30 07 05` | `00 00 00` |
+| `0x4F952` | 4:F952 | `30 07 05` | `00 00 00` |
+| `0x4FA7A` | 4:FA7A | `30 07 05` | `00 00 00` |
+| `0x4FAD5` | 4:FAD5 | `30 07 05` | `00 00 00` |
