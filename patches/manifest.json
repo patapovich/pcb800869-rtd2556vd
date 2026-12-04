@@ -2425,6 +2425,12 @@
     "new": "d30000"
    },
    {
+    "offset": 251751,
+    "length": 1,
+    "sha256_old": "8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3",
+    "new": "80"
+   },
+   {
     "offset": 255473,
     "length": 1,
     "sha256_old": "8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3",
@@ -2637,7 +2643,7 @@
    ],
    "requires": [],
    "default": true,
-   "description": "Faster picture after a mode change (about 1 s sooner at 30 Hz): the panel stays powered and the backlight stays on through a mode change (the stock firmware power-cycled the eDP panel on every change: T4, T5, T6, T1, T2, link training, T3); the wait before going active is 20 ms instead of 100 ms and the HDMI packet-detect wait 70 ms instead of 130 ms (3 frames at 43 Hz and up; only deep-colour sources depend on it). Four display-setting frame waits that only keep table loads out of the visible frame are skipped. Panel power-on and power-off delays per the LP097QX1 datasheet: video -> backlight 200 ms (stock 600), HPD wait up to 200 ms (stock 100), backlight off -> video off 200 ms (stock 20), panel off time 600 ms (stock 1100), power -> link 10 ms (stock 50)."
+   "description": "Faster picture after a mode change (about 1 s sooner at 30 Hz): the panel stays powered and the backlight stays on through a mode change (the stock firmware power-cycled the eDP panel on every change: T4, T5, T6, T1, T2, link training, T3); the wait before going active is 20 ms instead of 100 ms and the HDMI packet-detect wait 70 ms instead of 130 ms (3 frames at 43 Hz and up; only deep-colour sources depend on it). Four display-setting frame waits that only keep table loads out of the visible frame are skipped. The interlace double check after the display setting (two more frames) is skipped. Panel power-on and power-off delays per the LP097QX1 datasheet: video -> backlight 200 ms (stock 600), HPD wait up to 200 ms (stock 100), backlight off -> video off 200 ms (stock 20), panel off time 600 ms (stock 1100), power -> link 10 ms (stock 50)."
   },
   {
    "id": "messages",
@@ -2652,5 +2658,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "27e580b015e09c0af1bdc3d2358488a482505fb01dc99a00500b29715c4e7f22"
+ "all_features_sha256": "251d59e9cc2c54c02a28dc2748258948b4026f69395a2ebcfc1607c9e9302be0"
 }

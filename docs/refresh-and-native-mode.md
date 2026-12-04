@@ -152,8 +152,15 @@ frame-wait timeout a few times (about 300 ms), which only matters when the signa
 
 Four of the display-setting frame waits (`ScalerTimerWaitForEvent(_EVENT_DEN_STOP)` before loading the scaling
 coefficients, a colour adjustment, the highlight window and one more table, at 2:F252, 5:DDF9, 3:C572, 5:ECDC) only
-keep the load out of the visible frame; the patch skips them (four frames). No tearing was seen. The rest of the frame
-waits measure the mode (8), fine-tune the D-clock for the line-buffer frame sync (8) and check the first line (4).
+keep the load out of the visible frame; the patch skips them (four frames). No tearing was seen. After the display
+setting, `SysJudgeCheckStatus` ran the interlace check a second time (two more frames) and reset to search if the
+result changed; the patch skips this double check (3:D767), so an interlaced source keeps the first check's result.
+The remaining frame waits are needed: measuring the mode (2 raw, 2 auto-function, 2 interlace, 2 input-region frames),
+fine-tuning the D-clock for the line-buffer frame sync (8) and checking the first line (3).
+
+Traced again with all changes, from the moment the signal loss is noticed: search at 306 ms (the signal came back at
+about 300 ms), packet wait 70 ms, measuring 469–696 ms, display setting 745–1097 ms, active at 1174 ms (1351 ms
+before the frame-wait, double-check and packet-wait changes).
 
 Measured with the Raspberry Pi switching its HDMI output off and on (`vcgencmd display_power`, 2048×1536 at 30 Hz)
 while polling the DDC/CI timing report every 47 ms: the scaler does not answer while the firmware is in a blocking

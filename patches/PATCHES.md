@@ -623,3 +623,13 @@ On top of the LBI values above: T3 (picture → backlight, LGD T8 ≥ 200 ms) 10
 | `0x5DDFB` | 5:DDFB | `12 06 f0` | `d3 00 00` |
 | `0x3C574` | 3:C574 | `12 06 f0` | `d3 00 00` |
 | `0x5ECDE` | 5:ECDE | `12 06 f0` | `d3 00 00` |
+
+## Interlace double check skipped
+
+`SysJudgeCheckStatus` (3:D752) ran `ScalerMeasureInterlaceCheck` (3:AD98, two IVS waits) again after the display setting
+and reset to search if the result changed. The VGA-only skip is now unconditional; the double-check flag is still
+cleared (3:D78A).
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x3D767` | 3:D767 | `60 21` | `80 21` |

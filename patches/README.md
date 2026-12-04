@@ -28,7 +28,7 @@ included: make your own backup and work from it.
 | [messages_menu.lst](messages_menu.lst) (listing) | 1:7E03, hooks 1:6C5A, 1:79E7, 1:79CB, 1:FFE2 | Other → Messages Off/On for the input-name / no-signal messages |
 | [led_setting_bank1.asm](led_setting_bank1.asm), [led_setting_bank7.asm](led_setting_bank7.asm) | 1:7E53 (state 0x3A, hooks 1:6C02, 1:6C5A), 7:FF2F from 7:FF26 | Other → LED Off/On; brightness changes keep the Messages bit |
 | [quick_adjust.asm](quick_adjust.asm) | 1:FFC6 from 1:A0E5 | rocker + / − with the menu closed adjusts the brightness on the first press, repeat while held |
-| – (bytes only) | 7:FE5A, 7:FE61, 7:FE68, 7:FE6F, 2:D0C9, 2:D110, 3:E5F1, 3:E93A, 2:F119, 3:EFB5, 3:AA7B, 2:F252, 5:DDF9, 3:C572, 5:ECDC | panel power-sequence delays per the panel datasheet, four frame waits skipped, panel and backlight kept on through a mode change, 20 ms active wait, 70 ms HDMI packet-detect wait ([../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md)) |
+| – (bytes only) | 7:FE5A, 7:FE61, 7:FE68, 7:FE6F, 2:D0C9, 2:D110, 3:E5F1, 3:E93A, 2:F119, 3:EFB5, 3:AA7B, 2:F252, 5:DDF9, 3:C572, 5:ECDC, 3:D767 | panel power-sequence delays per the panel datasheet, four frame waits and the interlace double check skipped, panel and backlight kept on through a mode change, 20 ms active wait, 70 ms HDMI packet-detect wait ([../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md)) |
 | [backlight_pwm.lst](backlight_pwm.lst) (listing) | ISR in all banks, 25D7 in banks 2/3/7, 3:FF00, 8:7180, 8:7200, 1:FFC0 | software PWM on the backlight enable, brightness = backlight, coalesced saves ([../docs/backlight-adapter.md](../docs/backlight-adapter.md)) |
 
 Writing: build the 4 KB sector from your own current flash content, then
