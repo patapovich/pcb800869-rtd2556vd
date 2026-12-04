@@ -64,6 +64,7 @@ EDID read back from 0x50 matched byte for byte.
 | standard | 2048×1536, 1920×1200, 1152×864@75, 1600×1200, 1280×1024, "1200×960 5:4" | 2048×1536, 1920×1200, 1600×1200, 1280×1024, 1280×960 (all @60) |
 | first CTA DTD | 1080p60 (V total 1125) | 1080p60 with V total 1500, 198 MHz (VIC 16 still lists plain 1080p60) |
 | HDMI VSDB max TMDS | 305 MHz | 225 MHz |
+| HDMI VSDB deep colour (byte 6) | `0x38`: 30-bit, 36-bit, Y444 | `0x00`: none (the panel is 8-bit, datasheet: "Color Depth 8-bit") |
 | size | 60×34 cm, DTD 597×336 mm | 20×15 cm, DTD 197×147 mm |
 | name | `HDMI` / `TYPEC` | `LP097QX1` (the serial descriptor still says `HDMI` / `TYPEC`) |
 

@@ -587,3 +587,15 @@ build has no `_PANEL_POW_SEQ_FAST_MODE`); both calls are skipped.
 | flash | bank:addr | old | new |
 |---|---|---|---|
 | `0x3AA7C` | 3:AA7C | `82` | `46` |
+
+## EDID: no deep colour
+
+Both EDIDs (HDMI at 2:5859, USB-C at 2:5959): HDMI VSDB flags byte `0x38` (DC_36bit, DC_30bit, DC_Y444) → `0x00`,
+extension checksum adjusted.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x258F3` | 2:58F3 | `38` | `00` |
+| `0x25958` | 2:5958 | `2a` | `62` |
+| `0x259F3` | 2:59F3 | `38` | `00` |
+| `0x25A58` | 2:5A58 | `2a` | `62` |

@@ -2244,9 +2244,15 @@
    },
    {
     "offset": 153837,
-    "length": 85,
-    "sha256_old": "fe7dcf88735597e548d5b578951b9169398e529d38b84a9b1060c136b1849c6f",
-    "new": "67030c001000382de3050301584d80187138a441582c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
+    "length": 6,
+    "sha256_old": "ba7ba701d578b5edde950f631965326adbb3ed90ed7328abe1ddddcd9f841b46",
+    "new": "67030c001000"
+   },
+   {
+    "offset": 153844,
+    "length": 78,
+    "sha256_old": "c1307722609cf386156dba1445feab607a28c596b50ea607e3d13d29fa4498c3",
+    "new": "2de3050301584d80187138a441582c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
    },
    {
     "offset": 153923,
@@ -2264,7 +2270,7 @@
     "offset": 153944,
     "length": 1,
     "sha256_old": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
-    "new": "2a"
+    "new": "62"
    },
    {
     "offset": 153966,
@@ -2340,9 +2346,15 @@
    },
    {
     "offset": 154093,
-    "length": 85,
-    "sha256_old": "fe7dcf88735597e548d5b578951b9169398e529d38b84a9b1060c136b1849c6f",
-    "new": "67030c001000382de3050301584d80187138a441582c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
+    "length": 6,
+    "sha256_old": "ba7ba701d578b5edde950f631965326adbb3ed90ed7328abe1ddddcd9f841b46",
+    "new": "67030c001000"
+   },
+   {
+    "offset": 154100,
+    "length": 78,
+    "sha256_old": "c1307722609cf386156dba1445feab607a28c596b50ea607e3d13d29fa4498c3",
+    "new": "2de3050301584d80187138a441582c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
    },
    {
     "offset": 154179,
@@ -2360,7 +2372,7 @@
     "offset": 154200,
     "length": 1,
     "sha256_old": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
-    "new": "2a"
+    "new": "62"
    }
   ],
   "panel": [
@@ -2553,7 +2565,7 @@
    ],
    "requires": [],
    "default": true,
-   "description": "EDID (HDMI and USB-C): no audio, preferred 2048x1536 @ 60 Hz at 197.27 MHz, range 23-60 Hz / 15-95 kHz / 200 MHz, 4:3 modes, size."
+   "description": "EDID (HDMI and USB-C): no audio, preferred 2048x1536 @ 60 Hz at 197.27 MHz, range 23-60 Hz / 15-95 kHz / 200 MHz, 4:3 modes, size, no deep colour (the panel is 8-bit)."
   },
   {
    "id": "audio",
@@ -2604,5 +2616,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "6a05bf9f17256a099af38e77294c16962ae46a1140b84b258d6969762bbe3495"
+ "all_features_sha256": "dfebd43f5a851d1f9e4b4ee10e08d86f43fd81dd46c4f5f3a8f112cb7cf851be"
 }

@@ -63,7 +63,8 @@ details: [PATCHES.md](PATCHES.md).
 ## edid: EDID for this panel
 
 - Both EDIDs (HDMI and USB-C): no audio, preferred mode 2048×1536 @ 60 Hz at 197.27 MHz with minimal blanking,
-  range 23–60 Hz / 15–95 kHz / 200 MHz, the 4:3 modes, and the screen size.
+  range 23–60 Hz / 15–95 kHz / 200 MHz, the 4:3 modes, and the screen size. No deep colour: the panel is 8-bit,
+  so a source sends 8-bit instead of 10/12-bit at a higher clock.
   Background: [../docs/edid.md](../docs/edid.md).
 
 ## audio: no Audio page
