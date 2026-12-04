@@ -176,15 +176,17 @@ class IspWrite(unittest.TestCase):
         self.assertTrue(W.fills_only(b'\x01\x02\xff', b'\xff\xff\xff'))
         self.assertFalse(W.fills_only(b'\x01\x02\xff', b'\xff\x00\xff'))
 
-    def run_main(self, args):
+    def run_main(self, args, jid='5e6014', ops=None):
         calls = []
+        ops = [] if ops is None else ops
         with tempfile.TemporaryDirectory() as d:
             for i in range(3):
                 open(os.path.join(d, 'sector_%05x_new.bin' % (i * SECTOR)), 'wb').write(self.new[i])
                 open(os.path.join(d, 'sector_%05x_orig.bin' % (i * SECTOR)), 'wb').write(self.orig[i])
             stubs = dict(Bus=lambda n: mock.Mock(**{'r.return_value': b'\x00'}), enter_isp=lambda b: calls.append('enter'),
-                         resume=lambda b: calls.append('resume'), jedec=lambda b: bytes.fromhex('5e6014'),
-                         rdsr=lambda b, op=5: 0, wp_get=lambda b: 0, wp_set=lambda b, v: None, wrsr=lambda b, a, c: None)
+                         resume=lambda b: calls.append('resume'), jedec=lambda b: bytes.fromhex(jid),
+                         rdsr=lambda b, op=5: ops.append(op) or 0, wp_get=lambda b: 0, wp_set=lambda b, v: None,
+                         wrsr=lambda b, a, c: None)
             with contextlib.ExitStack() as st:
                 for k, v in stubs.items():
                     st.enter_context(mock.patch.object(W, k, v))
@@ -210,6 +212,14 @@ class IspWrite(unittest.TestCase):
         code, calls = self.run_main([])
         self.assertEqual((code, calls), (0, ['enter', 'resume']))
         self.assertEqual(bytes(self.flash.img), b''.join(self.new))
+
+    def test_unknown_flash_gets_no_35h_and_is_refused(self):
+        ops = []
+        code, calls = self.run_main([], jid='c22014', ops=ops)
+        self.assertNotIn(0x35, ops)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(calls, ['enter', 'resume'])
+        self.assertEqual(bytes(self.flash.img), b''.join(self.orig))
 
     def test_main_needs_a_folder(self):
         with mock.patch.object(sys, 'argv', ['rtd_isp_write.py', 'patch-set']), \

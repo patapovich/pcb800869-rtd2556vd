@@ -235,14 +235,21 @@ def main():
     try:
         jid = jedec(b)
         print('JEDEC ID:', jid.hex(' '))
-        sr1, sr2 = rdsr(b, 0x05), rdsr(b, 0x35)
-        print('SR1 %02X  SR2 %02X  (BP bits SR1[4:2] = %d, SRP0 %d)' % (sr1, sr2, sr1 >> 2 & 7, sr1 >> 7))
+        known = jid == bytes.fromhex('5e6014')
+        sr1 = rdsr(b, 0x05)
+        if known:
+            sr2 = rdsr(b, 0x35)
+            print('SR1 %02X  SR2 %02X  (BP bits SR1[4:2] = %d, SRP0 %d)' % (sr1, sr2, sr1 >> 2 & 7, sr1 >> 7))
+        else:
+            # 35h reads SR2 only on some chips; on others (e.g. Macronix) it switches the flash to quad I/O
+            # and the board stays dark until it is powered off
+            print('SR1 %02X  (SR2 not read: unknown flash chip)' % sr1)
         print('regs 62=%02X 63=%02X 6D=%02X 6F=%02X 71=%02X' % tuple(b.r(r)[0] for r in (0x62, 0x63, 0x6D, 0x6F, 0x71)))
         wp0 = wp_get(b)
         print('WP pin FE02 = %02X' % wp0)
         if a.cmd == 'status':
             return
-        if jid != bytes.fromhex('5e6014'):
+        if not known:
             sys.exit('unexpected flash ID, refusing')
         if a.cmd == 'patch-set':
             todo = []
