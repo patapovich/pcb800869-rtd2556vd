@@ -18,6 +18,17 @@ details: [PATCHES.md](PATCHES.md).
   them; otherwise the setting acts as Auto instead of asking for a window the panel cannot show.
   Background: [../docs/aspect-ratio.md](../docs/aspect-ratio.md).
 
+## panel: faster picture after a mode change
+
+- The panel stays powered and the backlight stays on through a mode change: the stock firmware switched the eDP
+  panel off and on again on every change and waited 600 ms after the new picture before the backlight. The wait
+  before going active is 20 ms instead of 100 ms, and the HDMI packet-detect wait 70 ms instead of 130 ms (only
+  deep-colour sources need the longer wait at low frame rates). The picture is back about 0.9 s sooner (measured at
+  30 Hz); a brief flash while the clock changes is possible.
+- Panel power-on delays as in the LBI firmware for the same panel: T1 50 → 10 ms, T3 600 → 100 ms, T6 1100 → 600 ms.
+  Background:
+  [../docs/refresh-and-native-mode.md](../docs/refresh-and-native-mode.md).
+
 ## sharpness: Sharpness −2 … 2
 
 - Picture → Sharpness is shown as −2 … 2. **0 is a pixel-exact 1:1 filter**, so a 2048×1536 input is shown without

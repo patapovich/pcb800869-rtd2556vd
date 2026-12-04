@@ -98,6 +98,62 @@ active, but the panel was not watched, and the earlier test at 39.5 kHz was blac
 Tall vertical blank instead of a low clock (native 2048×1536, 180 MHz, stock or patched firmware): 50 Hz (1692 lines)
 OK, 48 Hz (1762 lines) no picture although the scaler reports active, 30 Hz (2820 lines) No Signal.
 
+## Time to picture after a mode change
+
+On a mode change (new resolution or refresh rate, or the signal dropping out) the stock firmware switched the eDP
+panel off completely: it is built without the SDK's `_PANEL_POW_SEQ_FAST_MODE`, so `UserCommonInterfaceOsdResetProc`
+(2:F116) and `SysModeSetUpDisplayInitialization` (3:EFAF) call `PANEL_OFF` (T4, T5, then the T6 off-time timer) instead
+of `BACKLIGHT_OFF`. When the new mode was set up and the firmware had waited 100 ms before going active (3:E91B),
+`BACKLIGHT_ON` powered the panel up again: T1, T2, eDP link training, then T3 as a blocking delay before the backlight
+came on, after the picture was already there.
+
+With the SDK's fast mode (the LBI firmware) the panel stays powered and only the backlight goes off; the stream is
+re-enabled and T3 runs before the backlight comes back.
+
+The LBI firmware for RTD2556T boards with the same LP097QX1 panel is built from the same vendor code; the functions
+are the same, only the delays differ:
+
+| delay | this board, stock | LBI | patched (`panel`) | where |
+|---|---|---|---|---|
+| T1 panel power → link | 50 ms | 10 ms | 10 ms | 7:FE5A |
+| T2 | 100 ms | 100 ms | 100 ms | |
+| T3 picture → backlight (delay after a mode change, timer after panel power-on) | 600 ms | 100 ms | 100 ms | 7:FE68, 2:D0C9 |
+| T4 / T5 power-off steps | 20 / 40 ms | 20 / 40 ms | unchanged | |
+| T6 panel off → on again | 1100 ms | 600 ms | 600 ms | 2:D110 |
+| wait before active | 100 ms | 100 ms | 20 ms | 3:E93B |
+| HDMI packet-detect wait | 130 ms | 130 ms | 70 ms | 3:AA7B |
+
+The HDMI detection timers (130 ms packet detect, 45 ms video detect, 0.5 / 1 / 2 s judge and search timers) are the
+same in both firmwares, and so is the 90 ms frame-wait timeout (`_TIMER_WAIT_EVENT_TIMEOUT`, unchanged).
+
+The 130 ms packet-detect wait is in the SDK with the comment "Wait at least 3 frame for HW auto update color depth
+value": three frames at 23 Hz, for deep-colour sources. The patch waits 70 ms, three frames at 43 Hz and up and two at
+30 Hz. 8-bit sources do not depend on it: the colour depth is only read from the General Control Packet, and without
+a deep-colour value there it is 8 bits. A Raspberry Pi 3 sends 8-bit (the board reads `P2_B4` = 0), and the MiSTer
+configures its ADV7513 for 8-bit input with the GC packet disabled (Main_MiSTer `video.cpp`: register `0x16` =
+`0b00111000`, `0x40` = 0). The board's EDID does advertise 30- and 36-bit deep colour (HDMI VSDB byte 6 = `0x38`), so
+a PC may choose it; the 8-bit panel gains nothing from it.
+
+The patch goes one step further than the fast mode: the panel stays powered and the backlight stays on through a mode
+change (the two `PANEL_OFF` calls are skipped, and so is the backlight-off on a D-clock change in the free-run setup,
+3:E5F1). The mode change has no panel power cycle and no T4 or T3 wait at all; the eDP stream keeps running and the
+free run shows the black background while the new mode is set up. A short flash while the clock changes would be
+possible (that is why the vendor switched the backlight off); none was seen in testing.
+
+Traced with a temporary logger (waits, timers, frame waits and panel power actions with a millisecond timestamp,
+read over the debug port), after the signal returns at 30 Hz: about 100 ms until the source is found, a 130 ms HDMI
+packet-detect delay, 8 frame waits to measure the mode, about 17 frame waits to set it up, the 20 ms wait, then the
+picture. The frame waits take half as long at 60 Hz. While there is no input the setup also runs into the 90 ms
+frame-wait timeout a few times (about 300 ms), which only matters when the signal is back sooner.
+
+Measured with the Raspberry Pi switching its HDMI output off and on (`vcgencmd display_power`, 2048×1536 at 30 Hz)
+while polling the DDC/CI timing report every 47 ms: the scaler does not answer while the firmware is in a blocking
+step, so the end of the last unanswered stretch marks the backlight coming on. It ended 1.86 s after the signal
+returned with the stock delays (7 runs, 1857–1865 ms), 1.31–1.45 s with the LBI delays (6 runs; also after a 10 s
+outage in which the panel switched off), 1.26–1.42 s with the backlight kept on and the 20 ms wait (5 runs) and
+0.96–1.05 s with the panel kept powered as well (5 runs): about 0.85 s sooner than stock. The rest is the scaler finding and setting up the mode; at 60 Hz the
+frame waits in that setup take half as long as at 30 Hz.
+
 ## VRR: what limits it
 
 With a line buffer, VRR means a constant line rate and a stretched vertical blank. The SDK's FreeSync path for this

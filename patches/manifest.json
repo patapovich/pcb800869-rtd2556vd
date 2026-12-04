@@ -15,6 +15,7 @@
   "refresh",
   "usbc",
   "edid",
+  "panel",
   "keypad"
  ],
  "groups": {
@@ -2362,6 +2363,80 @@
     "new": "2a"
    }
   ],
+  "panel": [
+   {
+    "offset": 184522,
+    "length": 1,
+    "sha256_old": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
+    "new": "64"
+   },
+   {
+    "offset": 184524,
+    "length": 1,
+    "sha256_old": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+    "new": "00"
+   },
+   {
+    "offset": 184593,
+    "length": 1,
+    "sha256_old": "72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa",
+    "new": "58"
+   },
+   {
+    "offset": 184595,
+    "length": 1,
+    "sha256_old": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+    "new": "02"
+   },
+   {
+    "offset": 192793,
+    "length": 1,
+    "sha256_old": "c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae",
+    "new": "80"
+   },
+   {
+    "offset": 240252,
+    "length": 1,
+    "sha256_old": "a5ab782c805e8bfbe34cb65742a0471cf5a53a97f0a1160ab6cccbb64c9131ce",
+    "new": "46"
+   },
+   {
+    "offset": 255473,
+    "length": 1,
+    "sha256_old": "8d33f520a3c4cef80d2453aef81b612bfe1cb44c8b2025630ad38662763f13d3",
+    "new": "80"
+   },
+   {
+    "offset": 256315,
+    "length": 1,
+    "sha256_old": "18ac3e7343f016890c510e93f935261169d9e3f565436429830faf0934f4f8e4",
+    "new": "14"
+   },
+   {
+    "offset": 257973,
+    "length": 1,
+    "sha256_old": "c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae",
+    "new": "80"
+   },
+   {
+    "offset": 523867,
+    "length": 1,
+    "sha256_old": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+    "new": "0a"
+   },
+   {
+    "offset": 523881,
+    "length": 1,
+    "sha256_old": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
+    "new": "64"
+   },
+   {
+    "offset": 523883,
+    "length": 1,
+    "sha256_old": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+    "new": "00"
+   }
+  ],
   "keypad": [
    {
     "offset": 189686,
@@ -2508,6 +2583,15 @@
    "description": "Backlight dimming in firmware: software PWM on the backlight enable (pin 79, about 341 Hz); OSD Brightness, the + quick adjust and DDC/CI VCP 0x10 set the backlight on a perceptual curve; digital brightness neutral; brightness saves coalesced; DDC/CI brightness not saved. Needs an adapter whose boost enable follows BL_EN (YKLZJB-V2: bridge R4)."
   },
   {
+   "id": "panel",
+   "groups": [
+    "panel"
+   ],
+   "requires": [],
+   "default": true,
+   "description": "Faster picture after a mode change (about 0.85 s sooner at 30 Hz): the panel stays powered and the backlight stays on through a mode change (the stock firmware power-cycled the eDP panel on every change: T4, T5, T6, T1, T2, link training, T3); the wait before going active is 20 ms instead of 100 ms and the HDMI packet-detect wait 70 ms instead of 130 ms (3 frames at 43 Hz and up; only deep-colour sources depend on it). Panel power-on delays as in the LBI firmware for the same panel: T1 50 -> 10 ms, T3 600 -> 100 ms, T6 1100 -> 600 ms."
+  },
+  {
    "id": "messages",
    "groups": [
     "msgmenu"
@@ -2520,5 +2604,5 @@
    "description": "Other > Messages Off / On (replaces Language): shows or hides the input-name, Power Saving, No Signal and No Cable messages (default Off). Other > LED Off / On: turns both front LEDs off for good (default On)."
   }
  ],
- "all_features_sha256": "1c523303227e4c6f3766aabe8d9fe40ed0c9630f9c38a8aab93f18325aa36d35"
+ "all_features_sha256": "6a05bf9f17256a099af38e77294c16962ae46a1140b84b258d6969762bbe3495"
 }

@@ -546,3 +546,44 @@ it and otherwise runs Auto. Source: [aspect_modes.asm](aspect_modes.asm).
 | `0x28732` | 2:8732 | `7a` | `6b` |
 | `0x8700D` | 8:700D | `14 24 fd` | `02 74 00` |
 | `0x87400` | 8:7400 | `446 bytes` | `446 bytes of code (see sources)` |
+
+## Panel power-sequence delays as in the LBI firmware
+
+T3 (picture → backlight on) is a blocking delay after every mode change and a timer after panel power-on; T6 is
+the minimum panel-off time, T1 the delay from panel power to the eDP link. Values from the LBI firmware for the same
+panel.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x7FE5B` | 7:FE5B | `32` | `0a` |
+| `0x7FE69` | 7:FE69 | `58 7e 02` | `64 7e 00` |
+| `0x2D0CA` | 2:D0CA | `58 7e 02` | `64 7e 00` |
+| `0x2D111` | 2:D111 | `4c 7e 04` | `58 7e 02` |
+
+## Backlight on through a mode change, 20 ms wait before active
+
+`SysModeSetFreeRun` (3:E5C6) switched the eDP backlight off whenever the D-clock changed; the jump now always skips
+that call. `SysJudgeGetActiveWaitTime` (3:E91B) returns 20 ms instead of 100 ms for HDMI, DVI and DP.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x3E5F1` | 3:E5F1 | `60` | `80` |
+| `0x3E93B` | 3:E93B | `64` | `14` |
+
+## Panel kept powered through a mode change
+
+`UserCommonInterfaceOsdResetProc` (2:F116) and `SysModeSetUpDisplayInitialization` (3:EFAF) called `PANEL_OFF` (this
+build has no `_PANEL_POW_SEQ_FAST_MODE`); both calls are skipped.
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x2F119` | 2:F119 | `40` | `80` |
+| `0x3EFB5` | 3:EFB5 | `40` | `80` |
+
+## HDMI packet-detect wait 70 ms
+
+`ScalerTMDSRx3HdmiPacketDetect` waited 130 ms (SDK: three frames at 23 Hz for the deep-colour depth update).
+
+| flash | bank:addr | old | new |
+|---|---|---|---|
+| `0x3AA7C` | 3:AA7C | `82` | `46` |
