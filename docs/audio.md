@@ -29,6 +29,10 @@ The iPad 3/4 speaker pair has a 6-wire cable. Only the four outer wires are used
 For each speaker, the grey wire is `+` and its matching black wire is `−`. The speakers are **4 Ω**; their power
 rating was not measured. Check polarity and start at low volume.
 
+![Test setup: Samsung LTN097QL01 panel, original iPad 3/4 speakers and PCB800869 board](images/pcb800869-ltn097ql01-ipad3-speakers.jpg)
+
+Test setup with the Samsung LTN097QL01 panel, the original iPad 3/4 speakers and the PCB800869 board.
+
 ## Notes
 
 - On the test board, with these speakers, a faint electrical whine coupled from the backlight PWM was audible at
