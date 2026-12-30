@@ -9,9 +9,12 @@ Raspberry Pi 3 A+ --HDMI--> PCB800869 (RTD2556VD) --eDP--> YKLZJB-V2 adapter -->
 
 - **Converter:** PCB800869 HDMI (+ Type-C) to eDP board. Scaler marked **RTD2556VD**, LQFP-156.
 - **SPI flash:** Zbit ZB25VQ80, 1 MB (JEDEC ID `5E 60 14`, read over DDC ISP).
-- **Panel:** LG LP097QX1 (iPad 3/4 Retina, 9.7", 2048×1536, eDP).
+- **Panel:** LG LP097QX1 (iPad 3/4 Retina, 9.7", 2048×1536, eDP). The Samsung **LTN097QL01-A01/A03** variant
+  (same 2048×1536, eDP 4 lanes, 196,608×147,456 mm active area) was also tested with the patched firmware.
 - **Backlight:** the panel LEDs are driven by the boost converter on the **YKLZJB-V2** eDP adapter, not by
   the PCB800869. See [backlight-adapter.md](backlight-adapter.md).
+- **Audio:** the board's audio output was tested with the original iPad 3/4 speakers (4-pin JST MX 1.25 mm
+  connector); wiring and the audio feature options are in [audio.md](audio.md).
 
 ## Chip identification: RTD2556VD is RL6492 family
 

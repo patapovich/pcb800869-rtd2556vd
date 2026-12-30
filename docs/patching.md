@@ -7,10 +7,10 @@ different firmware build instead of damaging it.
 
 ## Does it fit my board?
 
-The patches were made for one PCB800869 build: RTD2556VD (RL6492), firmware for the LG LP097QX1 2048×1536 panel
-(iPad 3/4), ZB25VQ80 flash (JEDEC ID `5E 60 14`). Other PCB800869 builds look the same but differ inside. Step 3
-below tells you for sure: every feature must say "can be applied". If any says "DOES NOT MATCH", stop; your
-firmware is a different build.
+The patches were made for one PCB800869 build: RTD2556VD (RL6492), firmware for the iPad 3/4 2048×1536 panels
+(LG LP097QX1; Samsung LTN097QL01 tested), ZB25VQ80 flash (JEDEC ID `5E 60 14`). Other PCB800869 builds look the
+same but differ inside. Step 3 below tells you for sure: every feature must say "can be applied". If any says
+"DOES NOT MATCH", stop; your firmware is a different build.
 
 ## What you need
 
@@ -53,10 +53,11 @@ number.
    python3 tools/rtd_patcher.py build backup1.bin out
    ```
 
-   Or leave some out: to keep the board's audio output, for example, `--exclude audio,edid` (`edid` also removes audio
-   from the EDID). A feature that others need is
-   added automatically (`messages` needs `menu` and `backlight`, `menu` needs `sharpness`). Only the full set was
-   tested on hardware. The output is `out/patched.bin` (the patched first 576 KB of the flash),
+   Or leave some out: to keep the board's audio output, for example, add `--exclude audio` (the `audio` feature
+   removes the Audio page and strips audio from both EDIDs; the `edid` feature keeps the audio blocks). A feature
+   that others need is added automatically (`messages` needs `menu` and `backlight`, `menu` needs `sharpness`,
+   `audio` needs `edid`). The full set and the audio-keeping subset (`--exclude audio`) were tested on hardware.
+   The output is `out/patched.bin` (the patched first 576 KB of the flash),
    `out/sectors/` (one pair of 4 KB files per changed sector) and `out/README.txt`. `out` holds your firmware: keep
    it private like the backup. Use a new folder for every build; the patcher refuses a folder that already holds
    sectors, because `patch-set` writes every pair it finds there.

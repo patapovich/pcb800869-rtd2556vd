@@ -15,6 +15,7 @@
   "refresh",
   "usbc",
   "edid",
+  "edid_noaudio",
   "panel",
   "keypad"
  ],
@@ -2309,40 +2310,58 @@
     "new": "3d"
    },
    {
-    "offset": 153819,
+    "offset": 153851,
     "length": 2,
-    "sha256_old": "defe2df03d36d9250d18151a8b8728ef074ee53e116a0be41ea45a8aaaba413e",
-    "new": "20b1"
+    "sha256_old": "0112b6e7a06fb4ff8230b16a277598ae3d28b3f9b2813594f1c3712da0660aa2",
+    "new": "002d"
    },
    {
-    "offset": 153837,
-    "length": 6,
-    "sha256_old": "ba7ba701d578b5edde950f631965326adbb3ed90ed7328abe1ddddcd9f841b46",
-    "new": "67030c001000"
+    "offset": 153857,
+    "length": 2,
+    "sha256_old": "27175249e8afd2c8319f02ecfc4dfbb65bbd8c7c30707cfd103f1a8358dd192e",
+    "new": "584d"
    },
    {
-    "offset": 153844,
-    "length": 78,
-    "sha256_old": "c1307722609cf386156dba1445feab607a28c596b50ea607e3d13d29fa4498c3",
-    "new": "2de3050301584d80187138a441582c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
+    "offset": 153863,
+    "length": 2,
+    "sha256_old": "cdf652152e3cd5a51823e2e810d4a2348c399f8f3b649516739d7ec643d4294b",
+    "new": "a441"
+   },
+   {
+    "offset": 153867,
+    "length": 1,
+    "sha256_old": "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+    "new": "35"
+   },
+   {
+    "offset": 153869,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
+   },
+   {
+    "offset": 153887,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
+   },
+   {
+    "offset": 153905,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
    },
    {
     "offset": 153923,
     "length": 3,
     "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
-    "new": "000000"
-   },
-   {
-    "offset": 153928,
-    "length": 1,
-    "sha256_old": "452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f",
-    "new": "00"
+    "new": "c59300"
    },
    {
     "offset": 153944,
     "length": 1,
     "sha256_old": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
-    "new": "62"
+    "new": "5c"
    },
    {
     "offset": 153966,
@@ -2411,6 +2430,104 @@
     "new": "80"
    },
    {
+    "offset": 154107,
+    "length": 2,
+    "sha256_old": "0112b6e7a06fb4ff8230b16a277598ae3d28b3f9b2813594f1c3712da0660aa2",
+    "new": "002d"
+   },
+   {
+    "offset": 154113,
+    "length": 2,
+    "sha256_old": "27175249e8afd2c8319f02ecfc4dfbb65bbd8c7c30707cfd103f1a8358dd192e",
+    "new": "584d"
+   },
+   {
+    "offset": 154119,
+    "length": 2,
+    "sha256_old": "cdf652152e3cd5a51823e2e810d4a2348c399f8f3b649516739d7ec643d4294b",
+    "new": "a441"
+   },
+   {
+    "offset": 154123,
+    "length": 1,
+    "sha256_old": "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+    "new": "35"
+   },
+   {
+    "offset": 154125,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
+   },
+   {
+    "offset": 154143,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
+   },
+   {
+    "offset": 154161,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
+   },
+   {
+    "offset": 154179,
+    "length": 3,
+    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
+    "new": "c59300"
+   },
+   {
+    "offset": 154200,
+    "length": 1,
+    "sha256_old": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+    "new": "5c"
+   }
+  ],
+  "edid_noaudio": [
+   {
+    "offset": 153819,
+    "length": 2,
+    "sha256_old": "defe2df03d36d9250d18151a8b8728ef074ee53e116a0be41ea45a8aaaba413e",
+    "new": "20b1"
+   },
+   {
+    "offset": 153837,
+    "length": 6,
+    "sha256_old": "ba7ba701d578b5edde950f631965326adbb3ed90ed7328abe1ddddcd9f841b46",
+    "new": "67030c001000"
+   },
+   {
+    "offset": 153844,
+    "length": 13,
+    "sha256_old": "c68c04a2536a332a2e1715e1309b24a5a2ce7b2f1c3d7d82a2a285260624ada6",
+    "new": "2de3050301584d80187138a441"
+   },
+   {
+    "offset": 153858,
+    "length": 64,
+    "sha256_old": "ad6ebe3b7f0eeb4a8eba04047843622af603e2761f0f84afd4d1a66fd147cb55",
+    "new": "2c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
+   },
+   {
+    "offset": 153923,
+    "length": 2,
+    "sha256_old": "a05c27be54d11db9eee20a8dba76e65d9e4346e213aff961e080cab1a7bd221a",
+    "new": "0000"
+   },
+   {
+    "offset": 153928,
+    "length": 1,
+    "sha256_old": "452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f",
+    "new": "00"
+   },
+   {
+    "offset": 153944,
+    "length": 1,
+    "sha256_old": "a9253dc8529dd214e5f22397888e78d3390daa47593e26f68c18f97fd7a3876b",
+    "new": "62"
+   },
+   {
     "offset": 154075,
     "length": 2,
     "sha256_old": "defe2df03d36d9250d18151a8b8728ef074ee53e116a0be41ea45a8aaaba413e",
@@ -2424,15 +2541,21 @@
    },
    {
     "offset": 154100,
-    "length": 78,
-    "sha256_old": "c1307722609cf386156dba1445feab607a28c596b50ea607e3d13d29fa4498c3",
-    "new": "2de3050301584d80187138a441582c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
+    "length": 13,
+    "sha256_old": "c68c04a2536a332a2e1715e1309b24a5a2ce7b2f1c3d7d82a2a285260624ada6",
+    "new": "2de3050301584d80187138a441"
+   },
+   {
+    "offset": 154114,
+    "length": 64,
+    "sha256_old": "ad6ebe3b7f0eeb4a8eba04047843622af603e2761f0f84afd4d1a66fd147cb55",
+    "new": "2c3500c5930000001e011d8018711c1620582c2500c5930000009e011d007251d01e206e285500c5930000001e8c0ad08a20e02d10103e9600c5930000001800"
    },
    {
     "offset": 154179,
-    "length": 3,
-    "sha256_old": "25e2e1068c024653071df4bc738af167773befaf403961a5630700de09660757",
-    "new": "000000"
+    "length": 2,
+    "sha256_old": "a05c27be54d11db9eee20a8dba76e65d9e4346e213aff961e080cab1a7bd221a",
+    "new": "0000"
    },
    {
     "offset": 154184,
@@ -2443,7 +2566,7 @@
    {
     "offset": 154200,
     "length": 1,
-    "sha256_old": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+    "sha256_old": "a9253dc8529dd214e5f22397888e78d3390daa47593e26f68c18f97fd7a3876b",
     "new": "62"
    }
   ],
@@ -2679,16 +2802,19 @@
    ],
    "requires": [],
    "default": true,
-   "description": "EDID (HDMI and USB-C): no audio, preferred 2048x1536 @ 60 Hz at 197.27 MHz, range 23-60 Hz / 15-95 kHz / 200 MHz, 4:3 modes, size, no deep colour (the panel is 8-bit)."
+   "description": "EDID (HDMI and USB-C): preferred 2048x1536 @ 60 Hz at 197.27 MHz, range 23-60 Hz / 15-95 kHz / 200 MHz, 4:3 modes, size, no deep colour (the panel is 8-bit); LPCM audio and speaker blocks are kept. Leave out the audio feature to keep the board's audio output."
   },
   {
    "id": "audio",
    "groups": [
-    "audio"
+    "audio",
+    "edid_noaudio"
    ],
-   "requires": [],
+   "requires": [
+    "edid"
+   ],
    "default": true,
-   "description": "Audio page removed from the main menu (Picture, Color, Other, Input, Exit); + with the menu closed opens brightness instead of volume. Leave out (and edid) if you use the board's audio output."
+   "description": "Audio page removed from the main menu (Picture, Color, Other, Input, Exit); + with the menu closed opens brightness instead of volume; audio LPCM and speaker blocks removed from both EDIDs. Leave out (--exclude audio) if you use the board's audio output: the Audio page and the EDIDs keep their audio."
   },
   {
    "id": "usbc",

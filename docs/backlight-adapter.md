@@ -114,6 +114,9 @@ Things that broke on the way:
 |---|---|---|---|---|---|---|---|
 | duty /255 | 13 | 21 | 31 | 45 | 82 | 153 | 255 |
 
+With the original iPad 3/4 speakers on the test board, a faint electrical whine coupled from the backlight PWM
+was audible below 100 % brightness and disappeared at 100 % (steady, no PWM); see [audio.md](audio.md).
+
 Code and byte changes: [../patches/backlight_pwm.lst](../patches/backlight_pwm.lst),
 [../patches/PATCHES.md](../patches/PATCHES.md).
 

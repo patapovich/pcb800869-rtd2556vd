@@ -15,6 +15,8 @@ Changes (defaults fit the LG LP097QX1 9.7" 4:3 panel, 2048x1536, 96 um pixel pit
   - first CTA DTD (plain 1080p60, also listed as VIC 16) -> 1080p60 with a long vertical blank (V total 1500,
     198 MHz), so the Auto aspect can letterbox 16:9 (see docs/aspect-ratio.md)
   - HDMI VSDB max TMDS 305 -> 225 MHz (the link locked at 227 MHz in tests; the picture limit is the panel clock)
+  - HDMI VSDB deep colour flags cleared (the panel is 8-bit; sources then send 8-bit RGB/YCbCr)
+  - CTA audio and speaker blocks are kept as they are in the input EDID (the manifest's audio feature removes them separately)
   - checksums at +127 and +255 recomputed
 
 usage: edid_patch.py --dump FLASH.bin [--out DIR] [--name TXT] [--vmin HZ] [--vmax HZ] [--no-tall]
@@ -111,6 +113,8 @@ def patch(e, a, log):
                 blk = bytearray([2 << 5 | len(keep)]) + keep
             if c[i] >> 5 == 3 and bytes(blk[1:4]) == b'\x03\x0c\x00' and len(blk) >= 8:
                 log.append('HDMI VSDB max TMDS %d -> %d MHz' % (blk[7] * 5, a.tmds)); blk[7] = a.tmds // 5
+                if blk[6]:
+                    log.append('HDMI VSDB deep colour flags %02X -> 00' % blk[6]); blk[6] = 0
             blocks.append(blk); i += 1 + ln
         dtds = []; o = d
         while o + 18 <= 127 and (c[o] or c[o + 1]):
