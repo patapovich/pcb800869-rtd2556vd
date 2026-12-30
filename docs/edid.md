@@ -20,8 +20,8 @@ these bytes does not break boot. Both are in the 4 KB sector `0x25000–0x25FFF`
 - **Range limits:** V 56–86 Hz, H 30–113 kHz, 300 MHz.
 - **Established timings:** 720×400@70, 640×480@60/75, 800×600@60/75, 1024×768@60/75, 1280×1024@75.
 - **Standard timings:** 2048×1536@60, 1920×1200@60, 1152×864@75, 1600×1200@60, 1280×1024@60, 1200×960@60.
-- **CTA-861 extension:** 1080p60/50/24/25/30, 1080i60/50, 720p60/50, 576p, 480p, 480i/576i; LPCM audio (removed, see below); HDMI VSDB
-  with 305 MHz max TMDS.
+- **CTA-861 extension:** 1080p60/50/24/25/30, 1080i60/50, 720p60/50, 576p, 480p, 480i/576i; LPCM audio (kept by
+  the `edid` feature, removed by the default `audio` feature, see below); HDMI VSDB with 305 MHz max TMDS.
 - **Physical size: 60×34 cm.** That is a 16:9 value; the real panel is 19.7×14.8 cm (4:3).
 
 Several of these timings fall outside what the scaler accepts (see
@@ -43,18 +43,24 @@ The Laser Bear EDID is not "wider"; it just omits the range descriptor. The Lase
 but users report that it frame-syncs like this board: FreeSync 40–60 Hz, not 70–75 Hz, and 1–2 ms input lag, which
 rules out a buffered fixed-rate panel. Its advantage is a firmware that accepts that range (and VRR).
 
-## Audio removed (flashed)
+## Audio and the audio feature
 
-This board drives a panel without speakers, so both EDIDs (HDMI and TYPEC) were changed to declare no audio: the CTA
-Audio Data Block (LPCM) and Speaker Allocation block were removed, the "basic audio" flag cleared (CTA flags
-`F1` → `B1`), the DTDs moved up and the checksum recomputed. The HDMI VSDB (max TMDS 305 MHz) stays: without it a
-source treats the sink as DVI, and the Raspberry Pi then limits the pixel clock to 165 MHz, which rules out the native
-180 MHz mode. Sources now send no audio. The EDID read back from the bus (0x50) matched the new EDID byte for byte.
+The stock EDIDs advertise stereo LPCM audio and a Speaker Allocation block on both inputs (HDMI and TYPEC). The
+reference setup had a panel without speakers, so the default `audio` feature removes the Audio page from the OSD
+**and** strips the CTA Audio Data Block and Speaker Allocation block, clears the "basic audio" flag (CTA flags
+`F1` → `B1`), moves the DTDs up and recomputes the checksum. The HDMI VSDB stays: without it a source treats the
+sink as DVI, and the Raspberry Pi then limits the pixel clock to 165 MHz.
+
+The EDID correction itself (`edid` feature and `tools/edid_patch.py`) keeps the audio and speaker blocks from the
+input dump. The removal is a separate manifest group (`edid_noaudio`) owned by the `audio` feature. Leave `audio`
+out (`--exclude audio`) and the corrected EDIDs keep LPCM audio while the Audio menu stays. This was verified on
+hardware with the original iPad 3/4 speakers ([audio.md](audio.md)).
 
 ## Corrected EDID (flashed)
 
-Built with `tools/edid_patch.py` from the no-audio EDID above and flashed into both copies (HDMI and TYPEC). The live
-EDID read back from 0x50 matched byte for byte.
+Built with `tools/edid_patch.py` and flashed into both copies (HDMI and TYPEC). By default the tool keeps the
+audio and speaker blocks; the `audio` feature removes them when selected. The live EDID read back from 0x50
+matched byte for byte.
 
 | item | stock | now |
 |---|---|---|
@@ -85,8 +91,10 @@ whole 4 KB sector, a full patched image, and `edid_compare.txt` (decoded before/
 - range V 23–60 Hz, H 15–95 kHz, 200 MHz (`--vmin`, `--vmax`, `--hmin`, `--hmax`, `--pclk`)
 - timings outside that range removed (established @70/@75, standard 1152×864@75); the CTA block is rebuilt and
   both checksums recomputed
-- preferred DTD, 1280×960 standard timing, tall-blank 1080p60 CTA DTD (`--no-tall` keeps the plain one) and VSDB
-  max TMDS (`--tmds`) as in the table above
+- preferred DTD, 1280×960 standard timing, tall-blank 1080p60 CTA DTD (`--no-tall` keeps the plain one), VSDB
+  max TMDS (`--tmds`) and VSDB deep colour flags cleared (`0x38` → `0x00`) as in the table above; audio and
+  speaker blocks from the input EDID are preserved
+- name `LP097QX1` by default; `--name LTN097QL01` matches the Samsung panel variant (same timing tested)
 
 It refuses to run if the offsets do not hold a valid EDID (a different firmware build). With the measured limits a
 tighter set (only timings whose panel line rate lands in 82–101 kHz) would be more exact. `edid_decode.py` decodes

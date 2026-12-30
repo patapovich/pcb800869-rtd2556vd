@@ -65,17 +65,20 @@ details: [PATCHES.md](PATCHES.md).
 
 ## edid: EDID for this panel
 
-- Both EDIDs (HDMI and USB-C): no audio, preferred mode 2048×1536 @ 60 Hz at 197.27 MHz with minimal blanking,
-  range 23–60 Hz / 15–95 kHz / 200 MHz, the 4:3 modes, and the screen size. No deep colour: the panel is 8-bit,
-  so a source sends 8-bit instead of 10/12-bit at a higher clock.
+- Both EDIDs (HDMI and USB-C): preferred mode 2048×1536 @ 60 Hz at 197.27 MHz with minimal blanking, range
+  23–60 Hz / 15–95 kHz / 200 MHz, the 4:3 modes, and the screen size. No deep colour: the panel is 8-bit, so a
+  source sends 8-bit instead of 10/12-bit at a higher clock. The LPCM audio and Speaker Allocation blocks are kept
+  (removed separately by `audio`). The timing and EDID were also tested on the Samsung LTN097QL01 iPad 3/4 panel.
   Background: [../docs/edid.md](../docs/edid.md).
 
-## audio: no Audio page
+## audio: no Audio page and no EDID audio
 
 - The main menu is Picture, Color, Other, Input, Exit.
 - "+" with the menu closed opens the brightness quick adjust instead of the volume.
-- Leave this out (`--exclude audio`) if you use the board's audio output. `edid` also removes audio from the EDID,
-  so to keep audio leave out both.
+- The audio LPCM and Speaker Allocation blocks are removed from both EDIDs as well.
+- Leave this out (`--exclude audio`) if you use the board's audio output: the Audio page and the EDID audio
+  blocks stay, while the `edid` feature still applies. Tested with the original iPad 3/4 speakers
+  ([../docs/audio.md](../docs/audio.md)).
 
 ## usbc: USB-C at full resolution
 

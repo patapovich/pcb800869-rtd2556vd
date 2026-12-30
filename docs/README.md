@@ -35,8 +35,11 @@ adapter.
 - **The "HDMI" input-name message is hidden** (first with a one-byte patch at flash `0x179EF`, now switchable
   with the new Other → Messages setting), written over DDC ISP with the flash's block protection handled. → [firmware.md](firmware.md),
   [ddc-i2c.md](ddc-i2c.md)
-- **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares. Audio was
-  removed from both EDIDs. → [edid.md](edid.md)
+- **EDID**: content, where it lives in flash, a patch generator, and a comparison with other firmwares. The
+  corrected EDIDs keep audio; the default `audio` feature removes the audio blocks and the Audio menu. →
+  [edid.md](edid.md)
+- **Audio and speakers**: keeping audio (`--exclude audio`) and the original iPad 3/4 speaker wiring. →
+  [audio.md](audio.md)
 - **No frame buffer means no letterbox for standard timings**: bars at the top and bottom need a long input vertical
   blank (e.g. 1080p with 1500 lines); side bars always work. A patched **Aspect** setting (Full, Auto, 16:9, 5:4,
   1:1) picks what fits. → [aspect-ratio.md](aspect-ratio.md)

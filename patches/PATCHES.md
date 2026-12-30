@@ -194,6 +194,10 @@ Temporary debug-port patches (used for live XDATA reads and reverted) are not li
 | `0x1C1B5` | 1:C1B5 | `0a` | `06` |
 | `0x1C1CE` | 1:C1CE | `11 94` | `26 0a` |
 
+>> manifest note: the `edid` group now applies the corrected EDID with audio kept (and deep colour cleared);
+>> the `edid_noaudio` group, owned by the `audio` feature, removes the audio blocks. The tables below record the
+>> original flashing order.
+
 ## EDID without audio
 
 | flash | bank:addr | old | new |

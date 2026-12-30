@@ -1,8 +1,8 @@
 # PCB800869 firmware patcher
 
 Better firmware for the **PCB800869** HDMI / USB-C → eDP driver board (Realtek RTD2556VD), the version for the
-9.7" 2048×1536 iPad 3/4 Retina panel (LG LP097QX1). It is usually sold as a "driver board for iPad 3/4
-LP097QX1/LTN097QL01, Mini HDMI + Type-C".
+9.7" 2048×1536 iPad 3/4 Retina panels (LG LP097QX1; also tested on the Samsung LTN097QL01). It is usually sold as a
+"driver board for iPad 3/4 LP097QX1/LTN097QL01, Mini HDMI + Type-C".
 
 The patcher updates the firmware through the HDMI cable you already use. No external programmer needed, no need to
 open anything, and one command restores the original firmware.
@@ -26,9 +26,10 @@ open anything, and one command restores the original firmware.
 - **Brightness on the rocker:** + / − change it on the first press and keep going while held.
 - **Faster picture after a mode change:** about 1 s sooner; the panel is no longer switched off and on.
 - **Reliable menu key**, and a **tidy menu** that opens even without a signal.
-- **EDID tuned for the panel:** a stable native timing.
+- **EDID tuned for the panel:** a stable native timing, audio kept unless you remove it.
 
-Every feature is optional. To keep the board's audio output, for example, add `--exclude audio,edid` in step 4.
+Every feature is optional. To keep the board's audio output (Audio menu and audio in both EDIDs), add
+`--exclude audio` in step 4; the iPad 3/4 speaker wiring is in [docs/audio.md](docs/audio.md).
 Details of each change: [patches/CHANGES.md](patches/CHANGES.md).
 
 ¹ Needs one solder bridge on the YKLZJB-V2 backlight adapter (the small board between the driver board and the
